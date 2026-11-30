@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# NetworkManager dispatcher (runs as root): ufw rules for Wi-Fi hotspots
+# (AP mode, shared IPv4). While a hotspot runs, its clients may ask this
+# machine for an address (DHCP). When the profile's connection.zone is
+# "hotspot-internet", they may also use its DNS and reach the internet
+# through the interface of the default route, but no private range (LAN,
+# VPN, Tailscale). A VPN that takes the default route later cuts them off
+# instead of carrying them.
+#
+# Each rule's comment names its set ("nm-hotspot-dhcp DEV",
+# "nm-hotspot-net DEV>UPLINK"), so the script adds and removes exactly its
+# own sets, checks `ufw status`, and reports to every logged-in user who has
+# pulpit-notify.
+#
+# Installed by setup.sh to /etc/NetworkManager/dispatcher.d/ (root-owned:
+# NetworkManager skips scripts other users can write).
+
+DHCP=nm-hotspot-dhcp
+NET=nm-hotspot-net
+SHARE_ZONE=hotspot-internet
+PRIVATE="10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16"
+
+case "$2" in up | down | reapply | hostname) ;; *) exit 0 ;; esac
+command -v ufw >/dev/null || exit 0
+ufw status | grep -q '^Status: active' || exit 0
+
+log() { logger -t hotspot-firewall "$*"; }
+
+notify() { # TONE TITLE TEXT
+	local uid user home
+	while read -r uid user _; do
+		home=$(getent passwd "$user" | cut -d: -f6)
+		[ -x "$home/.local/bin/pulpit-notify" ] || continue
+		timeout 8 runuser -u "$user" -- env HOME="$home" XDG_RUNTIME_DIR="/run/user/$uid" \
+			"$home/.local/bin/pulpit-notify" --category=system --tone="$1" "$2" "$3" >/dev/null 2>&1
+	done < <(loginctl list-users --no-legend 2>/dev/null)
+}
+
+hotspots() { # "DEV ZONE" per running hotspot
+	local uuid type dev mode method zone
+	nmcli -g UUID,TYPE,DEVICE connection show --active | while IFS=: read -r uuid type dev; do
+		[ "$type" = 802-11-wireless ] || continue
+		{ read -r mode; read -r method; read -r zone; } < <(nmcli -g 802-11-wireless.mode,ipv4.method,connection.zone connection show uuid "$uuid")
+		[ "$mode $method" = "ap shared" ] && echo "$dev $zone"
+	done
+}
+
+uplink() { # the default route's interface, not a tunnel or the hotspot
+	ip -4 route show default | awk '{for (i = 1; i < NF; i++) if ($i == "dev") print $(i + 1)}' |
+		grep -v -x -E "$1|(tun|tap|wg|tailscale|docker|br-|virbr).*" | head -1
+}
+
+sets() { # the rule sets ufw holds now
+	ufw status | sed -n -E "s/.*# ($DHCP|$NET)( [^ ]+)?[[:space:]]*\$/\1\2/p" | sort -u
+}
+
+numbers() { # rule numbers of set $1, highest first
+	ufw status numbered | awk -v t="# $1" '
+		{ sub(/[ \t]+$/, "") }
+		length($0) >= length(t) && substr($0, length($0) - length(t) + 1) == t && match($0, /^\[ *[0-9]+\]/) {
+			n = substr($0, RSTART + 1, RLENGTH - 2); gsub(/ /, "", n); print n
+		}' | sort -rn
+}
+
+remove() {
+	local n
+	for n in $(numbers "$1"); do ufw --force delete "$n" >/dev/null; done
+}
+
+add() {
+	local dev up addr net
+	case "$1" in
+	"$DHCP "*)
+		ufw allow in on "${1#* }" to 0.0.0.0/0 port 67 proto udp comment "$1"
+		;;
+	"$NET "*)
+		dev=${1#* } && dev=${dev%%>*} && up=${1#*>}
+		addr=$(ip -4 -o addr show dev "$dev" | awk '{sub(/\/.*/, "", $4); print $4; exit}')
+		ufw allow in on "$dev" to "$addr" port 53 comment "$1"
+		for net in $PRIVATE; do ufw route deny in on "$dev" to "$net" comment "$1"; done
+		ufw route allow in on "$dev" out on "$up" comment "$1"
+		;;
+	esac >/dev/null
+}
+
+describe() {
+	case "$1" in
+	"$DHCP "*) echo "DHCP on ${1#* }" ;;
+	"$NET "*) echo "internet sharing ${1#* } (private ranges blocked)" ;;
+	*) echo "$1" ;;
+	esac
+}
+
+want=() mode=off
+while read -r dev zone; do
+	[ -n "$dev" ] || continue
+	want+=("$DHCP $dev") && [ $mode = off ] && mode=local
+	[ "$zone" = "$SHARE_ZONE" ] || continue
+	up=$(uplink "$dev")
+	if [ -n "$up" ]; then want+=("$NET $dev>$up") && mode=internet; else log "nothing to share on $dev: no uplink"; fi
+done < <(hotspots)
+have=$(sets)
+
+msgs=() tone=info
+while IFS= read -r set; do
+	[ -n "$set" ] || continue
+	printf '%s\n' "${want[@]}" | grep -qxF -- "$set" && continue
+	remove "$set"
+	if numbers "$set" | grep -q .; then
+		tone=bad && msgs+=("Could not remove $(describe "$set").")
+	else
+		msgs+=("Removed $(describe "$set"); ufw status no longer shows it.")
+	fi
+done <<<"$have"
+for set in "${want[@]}"; do
+	grep -qxF -- "$set" <<<"$have" && continue
+	add "$set"
+	if numbers "$set" | grep -q .; then
+		msgs+=("Added $(describe "$set").")
+	else
+		tone=bad && msgs+=("Could not add $(describe "$set").")
+	fi
+done
+
+[ ${#msgs[@]} -gt 0 ] || exit 0
+log "${msgs[*]}"
+case $tone:$mode in
+bad:*) title="Hotspot firewall: check it" ;;
+*:off) title="Hotspot off: firewall closed" tone=ok ;;
+*:local) title="Hotspot: local only" ;;
+*:internet) title="Hotspot: sharing internet" ;;
+esac
+notify "$tone" "$title" "${msgs[*]}"

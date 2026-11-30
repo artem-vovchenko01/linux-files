@@ -389,11 +389,11 @@ fi
 ############################################
 # WI-FI HOTSPOT
 ############################################
-# NetworkManager's shared IPv4 needs dnsmasq. The dispatcher hook opens
-# DHCP in ufw only while a hotspot runs (Pulpit Settings > Hotspot).
-if command -v nmcli &>/dev/null && ask "Set up the Wi-Fi hotspot (dnsmasq, ufw DHCP hook)?"; then
+# NetworkManager's shared IPv4 needs dnsmasq. The dispatcher hook opens ufw
+# for a hotspot's clients only while it runs (Pulpit Settings > Hotspot).
+if command -v nmcli &>/dev/null && ask "Set up the Wi-Fi hotspot (dnsmasq, ufw hook)?"; then
 	pkg_ensure_installed dnsmasq
-	install_root_file "$LF/system-config/networkmanager/etc/NetworkManager/dispatcher.d/90-hotspot-dhcp" /etc/NetworkManager/dispatcher.d/90-hotspot-dhcp 0755
+	install_root_file "$LF/system-config/networkmanager/etc/NetworkManager/dispatcher.d/90-hotspot-firewall" /etc/NetworkManager/dispatcher.d/90-hotspot-firewall 0755
 fi
 
 ############################################
