@@ -22,10 +22,51 @@
               "allow_fallbacks": false,
               "data_collection": "deny",
               "ignore": [
-		"fireworks",
+                "fireworks",
                 "deepinfra",
-		"cloudflare"
-		]
+                "cloudflare"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "pulpit-local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Local",
+      "options": {
+        "baseURL": "http://127.0.0.1:11435/v1"
+      },
+      "models": {
+        "inkling-2-mini:agent": {
+          "name": "Inkling 2 Mini",
+          "reasoning": true,
+          "tool_call": true,
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          },
+          "variants": {
+            "none": {
+              "reasoningEffort": "none"
+            },
+            "minimal": {
+              "reasoningEffort": "minimal"
+            },
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "medium": {
+              "reasoningEffort": "medium"
+            },
+            "high": {
+              "reasoningEffort": "high"
+            },
+            "xhigh": {
+              "reasoningEffort": "xhigh"
+            },
+            "max": {
+              "reasoningEffort": "max"
             }
           }
         }
