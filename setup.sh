@@ -387,6 +387,16 @@ if ask "Configure oom killer?"; then
 fi
 
 ############################################
+# WI-FI HOTSPOT
+############################################
+# NetworkManager's shared IPv4 needs dnsmasq. The dispatcher hook opens
+# DHCP in ufw only while a hotspot runs (Pulpit Settings > Hotspot).
+if command -v nmcli &>/dev/null && ask "Set up the Wi-Fi hotspot (dnsmasq, ufw DHCP hook)?"; then
+	pkg_ensure_installed dnsmasq
+	install_root_file "$LF/system-config/networkmanager/etc/NetworkManager/dispatcher.d/90-hotspot-dhcp" /etc/NetworkManager/dispatcher.d/90-hotspot-dhcp 0755
+fi
+
+############################################
 # APPIMAGELAUNCHER
 ############################################
 # ~/Applications is the canonical home for downloaded AppImages; create it
