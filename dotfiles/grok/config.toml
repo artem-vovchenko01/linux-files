@@ -24,3 +24,26 @@ default_reasoning_effort = "medium"
 
 [privacy]
 privacy_banner_acked = "2026-08-12T23:38:01Z"
+
+[mcp_servers.chrome-devtools]
+command = "/home/artem/.local/share/mise/installs/node/lts/bin/node"
+args = [
+  "/home/artem/.npm-global/lib/node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js",
+  "--autoConnect",
+  "--userDataDir=/home/artem/.config/chromium",
+  "--no-usage-statistics",
+  "--no-performance-crux"
+]
+enabled = true
+
+[mcp_servers.chrome-devtools-headless]
+command = "/home/artem/.local/share/mise/installs/node/lts/bin/node"
+args = [
+  "/home/artem/.npm-global/lib/node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js",
+  "--headless",
+  "--isolated",
+  "--executable-path=/usr/bin/chromium",
+  "--no-usage-statistics",
+  "--no-performance-crux"
+]
+enabled = true

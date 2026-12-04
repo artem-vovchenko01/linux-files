@@ -44,5 +44,7 @@
         "<C-f>": true,
         "<C-b>": true
     },
-    "vim.disableExtension": true
+    "vim.disableExtension": true,
+    "cursor.composer.queueMessageDefaultBehavior": "steer",
+    "cursor.composer.queueManualSendBehavior2": "steer"
 }

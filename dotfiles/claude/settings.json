@@ -3,8 +3,24 @@
     "DISABLE_AUTOUPDATER": "1",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5"
   },
-  "model": "opus",
-  "disableClaudeAiConnectors": true,
+  "permissions": {
+    "defaultMode": "auto"
+  },
+  "disableClaudeAiConnectors": false,
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash '/home/artem/.claude/hooks/herdr-agent-state.sh' session",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "effortLevel": "medium",
   "modelSettings": {
     "claude-opus-5": {
@@ -14,12 +30,15 @@
       "effortLevel": "medium"
     },
     "claude-sonnet-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "medium"
     },
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "xhigh"
     },
     "claude-haiku-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-fable-5-2": {
       "effortLevel": "high"
     }
   },
@@ -32,6 +51,5 @@
   "theme": "dark",
   "switchModelsOnFlag": false,
   "agentPushNotifEnabled": true,
-  "voiceEnabled": true,
-  "hooks": {"SessionStart":[{"matcher":"^(startup|resume|clear|compact|fork)$","hooks":[{"type":"command","command":"bash '/home/artem/.claude/hooks/herdr-agent-state.sh' session","timeout":10}]}]}
+  "voiceEnabled": true
 }
