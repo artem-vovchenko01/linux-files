@@ -75,3 +75,18 @@ hl.config({
 -- Enable touchpad gestures for moving focus (helpful on scrolling layout).
 -- hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ direction = "l" })) end })
 -- hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ direction = "r" })) end })
+
+-- Three-finger swipes resize the active floating window by 100 px per swipe:
+-- right/left change the width, down/up change the height.
+local function resize_floating(x, y)
+  return function()
+    local w = hl.get_active_window()
+    if w and w.floating then
+      hl.dispatch(hl.dsp.window.resize({ x = x, y = y, relative = true }))
+    end
+  end
+end
+hl.gesture({ fingers = 3, direction = "right", action = resize_floating(100, 0) })
+hl.gesture({ fingers = 3, direction = "left", action = resize_floating(-100, 0) })
+hl.gesture({ fingers = 3, direction = "down", action = resize_floating(0, 100) })
+hl.gesture({ fingers = 3, direction = "up", action = resize_floating(0, -100) })

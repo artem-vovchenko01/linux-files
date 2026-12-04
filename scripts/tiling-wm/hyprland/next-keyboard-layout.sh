@@ -6,10 +6,15 @@
 # highlights the active one.
 set -euo pipefail
 
-hyprctl switchxkblayout all next >/dev/null
+# Set every keyboard to the same layout number, counted from the main one.
+# "all next" would step each keyboard from its own position, and a keyboard
+# plugged in later (a YubiKey is one) starts at the first layout, so the
+# keyboards drift apart and the popup shows the wrong layout.
+main='.keyboards | (map(select(.main)) + .)[0]'
+next=$(hyprctl -j devices | jq "$main"' | (.active_layout_index + 1) % (.layout | split(",") | length)')
+hyprctl switchxkblayout all "$next" >/dev/null
 
-# Every keyboard switched together, so any one reports the new layout.
-kb=$(hyprctl -j devices | jq -c '.keyboards | (map(select(.main)) + .)[0]')
+kb=$(hyprctl -j devices | jq -c "$main")
 
 payload=$(jq -c '{
   layouts: (.layout | ascii_upcase | split(",")),

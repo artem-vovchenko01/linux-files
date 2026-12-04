@@ -9,7 +9,7 @@ import qs.Ui
 // being configured or to identify every active monitor with big numbered badges.
 //
 // Summon payload:
-//   {"mode":"focus"|"identify"|"clear","focus":"DP-6","duration":2600,
+//   {"mode":"focus"|"identify"|"clear","focus":"DP-6","label":"Focused","duration":2600,
 //    "displays":[{"name":"DP-6","number":1,"title":"HP Z24n G3","sub":"1920×1200 · 100%","main":true,"ws":"4"}]}
 Item {
   id: root
@@ -17,6 +17,7 @@ Item {
   property bool opened: false
   property string mode: "identify"
   property string focusName: ""
+  property string label: ""
   property var displays: []
   property int duration: 2800
 
@@ -30,6 +31,7 @@ Item {
       }
       mode = p.mode === "focus" ? "focus" : "identify"
       focusName = String(p.focus || "")
+      label = String(p.label || "Configuring in Pulpit")
       displays = Array.isArray(p.displays) ? p.displays : []
       duration = p.duration === undefined ? (mode === "identify" ? 3600 : 2400) : Math.max(400, Math.min(12000, Number(p.duration) || 2600))
       opened = displays.length > 0
@@ -191,7 +193,7 @@ Item {
               textFormat: Text.PlainText
               text: {
                 var bits = []
-                if (win.isTarget) bits.push("Configuring in Pulpit")
+                if (win.isTarget) bits.push(root.label)
                 if (win.info && win.info.ws) bits.push("Workspace " + String(win.info.ws))
                 return bits.join(" · ")
               }
