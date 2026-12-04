@@ -779,11 +779,16 @@ link "$LF/systemd-units/grok-usage.timer" "$USER_UNITS/grok-usage.timer"
 link "$LF/systemd-units/ai-setup-audit-remind.service" "$USER_UNITS/ai-setup-audit-remind.service"
 link "$LF/systemd-units/ai-setup-audit-remind.timer" "$USER_UNITS/ai-setup-audit-remind.timer"
 
+# One right-click on the bar icon stops Tailscale; this turns it back on.
+link "$LF/systemd-units/tailscale-keep-up.service" "$USER_UNITS/tailscale-keep-up.service"
+link "$LF/systemd-units/tailscale-keep-up.timer" "$USER_UNITS/tailscale-keep-up.timer"
+
 # No user bus (e.g. a bare ssh login) is not a reason to abort.
 systemctl --user daemon-reload || true
 systemctl --user enable captive-portal-watch.service || true
 systemctl --user enable --now grok-usage.timer || true
 systemctl --user enable --now ai-setup-audit-remind.timer || true
+systemctl --user enable --now tailscale-keep-up.timer || true
 
 # The timer accepts proven Grok Bot boxes into Syncthing. Its installer
 # creates any pairing secret it can't find, so run it only after the hubs

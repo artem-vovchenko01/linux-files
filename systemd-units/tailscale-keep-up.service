@@ -1,0 +1,6 @@
+[Unit]
+Description=Turn Tailscale back on if it was stopped
+
+[Service]
+Type=oneshot
+ExecStart=%h/linux-files/scripts/devices/laptop/tailscale-keep-up.sh
