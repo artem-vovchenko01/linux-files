@@ -924,6 +924,7 @@ done
 for home in ~/.codex ~/.codex-alt ~/.opencode; do
 	[ -d "$home" ] && link "$AI_GLOBAL" "$home/AGENTS.md"
 done
+link "$AI_GLOBAL" ~/.gemini/GEMINI.md
 
 # Link every valid hub skill into an agent's global skills directory.
 # Usage: link_skill_dir HUB_SKILLS_DIR AGENT_SKILLS_DIR

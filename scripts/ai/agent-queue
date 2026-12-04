@@ -1,0 +1,234 @@
+#!/usr/bin/env bash
+# agent-queue -- one shared board of which agent works on what, and where.
+#
+# Every running agent session keeps one short entry: agent, account, model,
+# host, folders, task. Agents read the board before they start, so two
+# sessions do not do the same work in parallel. Anyone can read the board
+# for any folder, or for all of them.
+#
+# Board: ~/DATA/agentic-context/agent-queue/ (Syncthing: laptop and the
+# personal Grok Bot boxes). One file per session, so parallel writers never
+# clash. $AGENT_QUEUE_DIR overrides the place.
+#
+# Usage:
+#   agent-queue                              show the board (same as: list)
+#   agent-queue start <model> <task>         add or replace your entry, then show the board
+#                                            with entries in your folders first
+#   agent-queue update <task>                new task text, fresh timestamp
+#   agent-queue done                         remove your entry
+#   agent-queue list                         the whole board
+#   agent-queue list --here                  entries for the folder you are in
+#   agent-queue list <path>...               entries for these folders
+#
+# A folder matches when it is the same, a parent, or a child folder.
+#
+# Options for every command (put them first):
+#   --agent <name>    claude, codex, grok, grok-bot, opencode, cursor, agy, muse, gemini
+#   --id <id>         your session id, when the script cannot detect it
+#   --folder <path>   a folder you work on; repeat for several (default: git
+#                     top of the cwd, or cwd). On update it adds to the entry.
+#
+# Examples:
+#   agent-queue start opus-5.5 "Add agent queue to the global CLAUDE.md"
+#   agent-queue --folder ~/linux-files update "Now editing the global rules"
+#   agent-queue list ~/Projects/pulpit
+#   agent-queue done
+
+set -euo pipefail
+
+die() { echo "agent-queue: $*" >&2; exit 1; }
+
+STALE_H=4    # no update for this long: shown as stale
+DROP_H=24    # no update for this long: removed from the board
+MAX_TASK=160
+
+if [ -n "${AGENT_QUEUE_DIR:-}" ]; then
+  QDIR="$AGENT_QUEUE_DIR"
+elif [ -d "$HOME/DATA/agentic-context" ]; then
+  QDIR="$HOME/DATA/agentic-context/agent-queue"
+else
+  QDIR="$HOME/.local/state/agent-queue"   # boxes without the synced folder
+fi
+
+agent="" id="" folders=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --agent)  agent="${2:?}"; shift 2 ;;
+    --id)     id="${2:?}"; shift 2 ;;
+    --folder) folders+=("$(readlink -f "${2:?}")"); shift 2 ;;
+    *) break ;;
+  esac
+done
+
+# A child agent inherits its parent's variables, so --agent wins over them.
+if [ -z "$agent" ]; then
+  if   [ -n "${CLAUDE_CODE_SESSION_ID:-}" ]; then agent=claude
+  elif [ -n "${CODEX_THREAD_ID:-}" ];        then agent=codex
+  elif [ -n "${GROK_SESSION_ID:-}" ];        then agent=grok
+  fi
+fi
+if [ -z "$id" ]; then
+  case "$agent" in
+    claude) id="${CLAUDE_CODE_SESSION_ID:-}" ;;
+    codex)  id="${CODEX_THREAD_ID:-}" ;;
+    grok)   id="${GROK_SESSION_ID:-}" ;;
+  esac
+fi
+
+account() {
+  case "$agent" in
+    claude) [[ "${CLAUDE_CONFIG_DIR:-}" == *-alt ]] && echo claude-alt || echo claude ;;
+    codex)  [[ "${CODEX_HOME:-}" == *-alt ]] && echo codex-alt || echo codex ;;
+    grok)   [[ "${GROK_HOME:-}" == *-alt ]] && echo grok-alt || echo grok ;;
+    *)      echo "$agent" ;;
+  esac
+}
+
+resume_cmd() {
+  case "$agent" in
+    claude) echo "$(account) --resume $id" ;;
+    codex)  echo "$(account) resume $id" ;;
+    grok)   echo "$(account) --resume $id" ;;
+  esac
+}
+
+here=$(readlink -f "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
+host=$(hostname -s 2>/dev/null || hostname)
+
+entry_file() {
+  [ -n "$agent" ] || die "cannot tell which agent you are; pass --agent <name>"
+  [ -n "$id" ] || die "no session id found; pass --id <id> (any stable name for this session)"
+  [[ "$id" =~ ^[A-Za-z0-9._-]+$ ]] || die "session id may hold only letters, digits, . _ -"
+  echo "$QDIR/$agent-$id.md"
+}
+
+field() { sed -n "s/^$2: //p" "$1" | head -1; }
+
+# True when any folder of entry $1 is the same as, under, or above any of
+# the folders in the remaining arguments.
+overlaps() {
+  local f="$1" fo p; shift
+  while read -r fo; do
+    for p in "$@"; do
+      [[ "$fo" == "$p" || "$fo" == "$p"/* || "$p" == "$fo"/* ]] && return 0
+    done
+  done < <(sed -n 's/^folder: //p' "$f")
+  return 1
+}
+
+age_h() {
+  local t
+  t=$(date -d "$(field "$1" updated)" +%s 2>/dev/null) || { echo 999; return; }
+  echo $(( ($(date +%s) - t) / 3600 ))
+}
+
+write_entry() {
+  local f="$1" model="$2" task="$3" started="$4" r
+  r=$(resume_cmd)
+  mkdir -p "$QDIR"
+  {
+    printf 'agent: %s\naccount: %s\nmodel: %s\nhost: %s\n' \
+      "$agent" "$(account)" "$model" "$host"
+    printf 'folder: %s\n' "${folders[@]}"
+    printf 'task: %s\nstarted: %s\nupdated: %s\nsession: %s\n' \
+      "$task" "$started" "$(date '+%F %H:%M %z')" "$id"
+    [ -n "$r" ] && printf 'resume: %s\n' "$r"
+    [ -n "${PULPIT_CHAT:-}" ] && printf 'pulpit-chat: %s\n' "$PULPIT_CHAT"
+  } > "$f.tmp"
+  mv "$f.tmp" "$f"
+}
+
+check_task() {
+  local task="$1"
+  [ -n "$task" ] || die "give the task as one short line"
+  [ ${#task} -le $MAX_TASK ] || die "task is ${#task} chars; keep it under $MAX_TASK"
+  [[ "$task" != *$'\n'* ]] || die "task must be one line"
+}
+
+# Prints one entry in two lines.
+print_entry() {
+  local f="$1" mark="$2" a fo
+  a=$(age_h "$f")
+  [ "$a" -ge $STALE_H ] && mark="$mark (stale ${a}h)"
+  fo=$(sed -n 's/^folder: //p' "$f" | sed "s|^$HOME|~|" | paste -sd' ')
+  printf '%s  %s/%s  %s  %s:%s%s\n    %s\n' \
+    "$(field "$f" updated | cut -c6-16)" "$(field "$f" account)" \
+    "$(field "$f" model)" "$(field "$f" session | cut -c1-8)" \
+    "$(field "$f" host)" "$fo" "$mark" "$(field "$f" task)"
+}
+
+# Live entries, one path per line; drops entries older than DROP_H.
+entries() {
+  local f
+  for f in "$QDIR"/*.md; do
+    [ -e "$f" ] || continue
+    if [ "$(age_h "$f")" -ge $DROP_H ]; then rm -f "$f"; continue; fi
+    echo "$f"
+  done
+}
+
+# show <skip-file> [folder...]: no folders = the whole board.
+show() {
+  local skip="$1" f n=0; shift
+  while read -r f; do
+    [ -n "$f" ] && [ "$f" != "$skip" ] || continue
+    if [ $# -gt 0 ] && ! overlaps "$f" "$@"; then continue; fi
+    print_entry "$f" ""; n=$((n + 1))
+  done < <(entries)
+  [ $n -gt 0 ] || echo "(no entries)"
+}
+
+# The whole board, entries that share a folder with yours first.
+show_mine_first() {
+  local skip="$1" f n=0 rest=(); shift
+  while read -r f; do
+    [ -n "$f" ] && [ "$f" != "$skip" ] || continue
+    if overlaps "$f" "$@"; then print_entry "$f" "  << SAME FOLDER"; n=$((n + 1))
+    else rest+=("$f"); fi
+  done < <(entries)
+  for f in "${rest[@]}"; do print_entry "$f" ""; n=$((n + 1)); done
+  [ $n -gt 0 ] || echo "(no other entries)"
+}
+
+cmd="${1:-list}"; [ $# -gt 0 ] && shift
+case "$cmd" in
+  start)
+    model="${1:-}"; [ -n "$model" ] || die "usage: agent-queue start <model> <task>"
+    shift; task="$*"; check_task "$task"
+    f=$(entry_file)
+    [ ${#folders[@]} -gt 0 ] || folders=("$here")
+    started=$(date '+%F %H:%M %z')
+    [ -e "$f" ] && started=$(field "$f" started)
+    write_entry "$f" "$model" "$task" "$started"
+    echo "Registered: $f"
+    echo "Other agents now (same folder first):"
+    show_mine_first "$f" "${folders[@]}" | sed 's/^/  /'
+    ;;
+  update)
+    task="$*"; check_task "$task"
+    f=$(entry_file)
+    [ -e "$f" ] || die "no entry yet; run: agent-queue start <model> <task>"
+    added=("${folders[@]}")
+    mapfile -t old < <(sed -n 's/^folder: //p' "$f")
+    mapfile -t folders < <(printf '%s\n' "${old[@]}" "${folders[@]}" | awk 'NF && !seen[$0]++')
+    write_entry "$f" "$(field "$f" model)" "$task" "$(field "$f" started)"
+    echo "Updated: $f"
+    if [ ${#added[@]} -gt 0 ]; then
+      echo "Other agents in the added folders:"
+      show "$f" "${added[@]}" | sed 's/^/  /'
+    fi
+    ;;
+  done)
+    f=$(entry_file)
+    rm -f "$f"
+    echo "Removed: $f"
+    ;;
+  list)
+    if [ "${1:-}" = "--here" ]; then show "" "$here"
+    elif [ $# -gt 0 ]; then
+      paths=(); for p in "$@"; do paths+=("$(readlink -f "$p")"); done
+      show "" "${paths[@]}"
+    else show ""; fi
+    ;;
+  *) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 64 ;;
+esac

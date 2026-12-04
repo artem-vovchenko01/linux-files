@@ -51,14 +51,25 @@ If your folder has no `.md` file that points to the global instructions:
 - **Other agents use these channels too.** This is not a Grok-only rule.
 - **Terminal work goes to a CLI agent.** Hand terminal-shaped and large jobs
   to Claude Code, Codex, or Grok CLI through the `grok-bot-delegator` skill.
+- **Agent queue.** Before work in a hub, read the board with `agent-queue`
+  and add your entry with `--agent grok-bot --id <id>`. The rules are in
+  `agent-queue.md`.
 - **Writes outside Telegram need approval.** That covers EPAM Teams, mail,
   SharePoint, flows, and GitLab. Reads are always fine.
 - **Know your box.** The corporate EPAM box has only the work hub. It has no
   personal chats and no personal hub, so do not use the personal Telegram
   channels there.
-- **No Microsoft token on a box (2026-10-15).** Never copy Fedora's Graph
+- **Pulpit is Artem's central hub (`use-pulpit` skill).** Grok Bot can use
+  Pulpit on `omarchy` (`:8791`, or Pulpit Link on `:8780` for pairing and
+  `:8781` for the API) and connect to Artem's devices. The corporate EPAM box
+  uses the Work scope.
+- **EPAM VM (`epam-vm-control` skill).** Grok Bot is allowed to start, stop,
+  SSH into, run CLIs/repos in, and graphically drive `epam-vm` (QMP `vmctl.py`,
+  Tailscale VNC `:5901`, noVNC `:5701`) for both work and personal browser
+  logins. External writes and YubiKey/PIN steps still need Artem.
+- **No Microsoft token on a box (2026-10-15).** Never copy a laptop Graph
   token or `~/.azure` to a box, even when asked to "work here all day": every
   box refresh leaves through Cloudflare, the pattern EPAM security flagged on
-  2026-10-09. Run the usual `logseq-work/.ai/epam` scripts; on a box they
-  ask Fedora through `relay.sh` (reads only). Exit 5 means Fedora is asleep
-  or off. Detail: `logseq-work/.agents/skills/epam/references/logins.md`.
+  2026-10-09. Run EPAM tasks on `omarchy` or `epam-vm` (via `epam-vm-control`),
+  or use the `.ai/epam` scripts via `relay.sh` (reads only). Detail:
+  `obsidian-work/.agents/skills/epam/references/logins.md`.

@@ -26,3 +26,12 @@ On top of that, follow Zinsser's four principles of quality writing:
 This shapes sentences, not content: keep all the substance the other rules
 require (evidence, links, recaps, teaching notes) — just say it in clean,
 short, human sentences.
+
+## PR numbers always carry a label
+
+A bare PR number tells me nothing. Whenever you mention a PR by its ID in
+conversation, add in brackets what it is: the repo and a few words on what it
+does. Write "#1871 (backend: remove Langfuse)", not "#1871". Do it every
+time, also for PRs mentioned earlier in the session and for other people's
+PRs. The same goes for other bare IDs, such as tickets, pipeline runs and
+builds: "EPMPMVISEX-1477 (Explainer docs refresh after Langfuse)".

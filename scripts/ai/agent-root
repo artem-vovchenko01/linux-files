@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# agent-root -- one root approval per agent session, for any CLI agent
+# (Claude Code, Codex, Grok CLI, agy, OpenCode, ...).
+#
+# `start` asks for root once through pkexec and leaves a root worker running.
+# `run` hands a command to that worker and prints its output and exit code.
+# The worker belongs to the agent process that started it (the first
+# non-shell ancestor) and exits when that process exits, or on `stop`.
+#
+# Usage:
+#   agent-root start          authenticate once (polkit dialog)
+#   agent-root run 'CMD'      run CMD as root in the caller's directory
+#   agent-root status         say whether this session's worker is alive
+#   agent-root stop           end the worker
+#
+# Requests and output live in $XDG_RUNTIME_DIR/agent-root/<agent pid>/,
+# mode 700, so only the same user can reach the worker.
+set -euo pipefail
+
+SELF=$(readlink -f "$0")
+
+find_owner() {
+	local pid=$PPID comm
+	while [ "$pid" -gt 1 ]; do
+		comm=$(ps -o comm= -p "$pid")
+		case "$comm" in
+		bash | sh | zsh | dash | env | timeout | setsid) ;;
+		*) echo "$pid"; return ;;
+		esac
+		pid=$(ps -o ppid= -p "$pid" | tr -d ' ')
+	done
+	echo "agent-root: no agent process above this shell (sandboxed?" \
+		"run it outside the sandbox)" >&2
+	exit 1
+}
+
+serve() {
+	local dir=$1 owner=$2 uid=$3 req id rc
+	cd /
+	[ "$(stat -c '%u %a' "$dir")" = "$uid 700" ] || exit 1
+	echo $$ >"$dir/pid"
+	touch "$dir/ready"
+	while kill -0 "$owner" 2>/dev/null && [ ! -e "$dir/stop" ]; do
+		for req in "$dir"/req/*.sh; do
+			[ -e "$req" ] || continue
+			id=$(basename "$req" .sh)
+			if [ "$(stat -c %u "$req")" != "$uid" ]; then
+				rm -f "$req"
+				continue
+			fi
+			rc=0
+			bash "$req" >"$dir/out/$id.out" 2>&1 </dev/null || rc=$?
+			rm -f "$req"
+			echo "$rc" >"$dir/out/$id.rc.tmp"
+			mv "$dir/out/$id.rc.tmp" "$dir/out/$id.rc"
+		done
+		sleep 0.2
+	done
+	rm -rf "$dir"
+}
+
+[ "${1:-}" = serve ] && { shift; serve "$@"; exit; }
+
+OWNER=${AGENT_ROOT_OWNER:-$(find_owner)}
+DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/agent-root/$OWNER
+
+alive() {
+	[ -f "$DIR/ready" ] && [ ! -e "$DIR/stop" ] &&
+		[ -d "/proc/$(cat "$DIR/pid" 2>/dev/null)" ]
+}
+
+case "${1:-}" in
+start)
+	if alive; then echo "agent-root: running for agent pid $OWNER"; exit 0; fi
+	rm -rf "$DIR"
+	mkdir -p "$DIR/req" "$DIR/out"
+	chmod 700 "$DIR"
+	setsid pkexec /usr/bin/bash "$SELF" serve "$DIR" "$OWNER" "$(id -u)" \
+		>"$DIR/serve.log" 2>&1 </dev/null &
+	pk=$!
+	for _ in $(seq 600); do
+		[ -f "$DIR/ready" ] && { echo "agent-root: ready (agent pid $OWNER)"; exit 0; }
+		kill -0 "$pk" 2>/dev/null || break
+		sleep 0.2
+	done
+	echo "agent-root: not started: $(cat "$DIR/serve.log" 2>/dev/null)" >&2
+	rm -rf "$DIR"
+	exit 1
+	;;
+run)
+	shift
+	[ $# -gt 0 ] || { echo "usage: agent-root run 'CMD'" >&2; exit 2; }
+	alive || { echo "agent-root: no worker; run 'agent-root start'" >&2; exit 3; }
+	id=$(date +%s%N)-$$
+	{ printf 'cd %q || exit 1\n' "$PWD"; printf '%s\n' "$*"; } >"$DIR/req/.$id"
+	mv "$DIR/req/.$id" "$DIR/req/$id.sh"
+	until [ -f "$DIR/out/$id.rc" ]; do
+		alive || { echo "agent-root: worker ended" >&2; exit 3; }
+		sleep 0.1
+	done
+	cat "$DIR/out/$id.out"
+	rc=$(cat "$DIR/out/$id.rc")
+	rm -f "$DIR/out/$id.out" "$DIR/out/$id.rc"
+	exit "$rc"
+	;;
+status)
+	owner="agent pid $OWNER, $(ps -o comm= -p "$OWNER")"
+	if alive; then echo "running ($owner)"; else echo "not running ($owner)"; exit 1; fi
+	;;
+stop)
+	[ -d "$DIR" ] && touch "$DIR/stop"
+	echo "agent-root: stopped"
+	;;
+*)
+	sed -n '2,17p' "$SELF" | sed 's/^# \{0,1\}//'
+	exit 2
+	;;
+esac

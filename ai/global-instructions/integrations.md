@@ -65,3 +65,39 @@ Rules:
   there.
 - Chat names and topic names are enough. Use the ids in the `use-telegram`
   skill when a name is ambiguous.
+
+## Obsidian vaults: Git over Tailscale (no Syncthing)
+
+Since 2026-11-17 the two vaults `~/obsidian/obsidian-work` and
+`~/obsidian/obsidian-personal` do not use Syncthing. Syncthing still syncs my
+other folders (`DATA/*`, `agentic-context`, `local-git`, `vimwiki`, photos).
+Never add a vault back to it.
+
+How it works:
+
+- The hub is a bare repo on my laptop (`artem-laptop` in the tailnet):
+  `/home/artem/git-hub/obsidian-work.git` and
+  `/home/artem/git-hub/obsidian-personal.git`. It lives outside every
+  Syncthing folder.
+- Every machine has a normal clone in the same path as before. The remote is
+  named `hub`:
+  `ssh://artem@artem-laptop.tailb8af8a.ts.net/home/artem/git-hub/<vault>.git`.
+  The branch is `main`.
+- The hub is the only remote machines share. Do not push to another machine's
+  working copy, and do not add other devices as remotes.
+- Machines reach the hub with their own SSH key. I add each key by hand.
+  Do not edit `authorized_keys` on my laptop.
+
+Rules for agents:
+
+- Before you work: `git pull --rebase --autostash hub main`.
+- After you work: commit with a plain message, then `git push hub main`.
+- If the push is rejected, pull again and retry. Never force-push.
+- If a pull stops on a conflict, stop and tell me. Do not guess a merge.
+- The laptop must be on. If the hub is unreachable, work locally and push
+  later.
+- Git does not carry gitignored files. Tokens, PATs, cookies, and `assets/`
+  in the work vault do not travel any more. Copy a new or rotated token to
+  each machine by hand.
+- `git push local main` still backs up to `~/g/*.git`. That is a separate
+  backup remote, not the hub.

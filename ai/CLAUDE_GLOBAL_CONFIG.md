@@ -12,6 +12,17 @@ task touches the topic, and before you first do the thing it governs in a
 session (first recap, first PR, first side agent). The paragraph here is not
 a substitute for the file.
 
+## Model check at session start — mandatory → `model-check.md`
+
+Every agent, every interactive session, before any work: find out which
+model you run on. The bar is Claude Opus 5.5, GPT-6.2 Sol, and Gemini 4 Neon. If your model
+is weaker, your first reply asks me, in one line, whether to go on with it
+or switch. Do nothing else until I answer: no tool call, no file read, even
+when my first message holds a task. Only my typed reply counts. The output of
+`/model` ("Kept model as ...") and settings do not. I may have forgotten to
+switch back. Ask again when the model changes mid-session. A side agent or a
+headless run with a model picked on purpose does not ask.
+
 ## AI agents in my setup → `ai-agents.md`
 
 Many agents share my files. Locally: Claude Code, Codex, Grok CLI,
@@ -61,7 +72,8 @@ only from the details in front of you.
 Write all prose to me in simplified technical style: short sentences, one
 idea each, active voice, one word per meaning, simple verb forms. Follow
 Zinsser: simplicity, brevity, clarity, humanity. This shapes sentences, not
-content.
+content. Never mention a PR by bare number: add in brackets the repo and what
+it does, e.g. "#1871 (backend: remove Langfuse)". Same for ticket and run IDs.
 
 ## Prove technical claims → `evidence-and-sources.md`
 
@@ -98,6 +110,20 @@ A machine may have podman, docker, or both. Check with
 now. Mind the known differences, for example: HEALTHCHECK is lost in OCI
 images under podman, rootless networking differs, and there is no docker
 socket unless `podman.socket` is on.
+
+## Privileged commands → `privileged-commands.md`
+
+One root approval per agent session. When root is needed, authenticate once
+to open a persistent elevated shell. Every agent can use `agent-root`: run
+`agent-root start` once, then `agent-root run 'CMD'` for every root command.
+Codex may instead keep a root shell in its tool-managed PTY. Never launch a
+new `pkexec` or `sudo` for each command,
+and never fall back to a one-shot `pkexec`. Keep the shell across
+replies and task boundaries in the current agent session unless I revoke
+access. Do not close it after a test or ordinary reply. Close it when the
+agent session ends. Read `privileged-commands.md` before the first elevation.
+Separate per-action approval rules, including security perimeter changes,
+still apply.
 
 ## Security perimeter changes need my approval
 
@@ -158,6 +184,21 @@ artifacts are, the current state, and the next steps. Then tell me the
 numbers and the handoff path. Other agents (outside Pulpit): check at the
 start of long work, and before you delegate.
 
+## Agent queue → `agent-queue.md`
+
+One shared board shows which agent, account, and model works on what task,
+and in which folders, across all hubs, repos, and synced machines. It keeps
+parallel sessions from doing the same work twice. All entries are text
+files in one folder, `~/DATA/agentic-context/agent-queue/`. Run
+`agent-queue` at session start to read the whole board; `agent-queue list
+<path>` shows one folder. Before work that changes files or state, run
+`agent-queue start <model> "<task>"`, with `--folder <path>` for each folder
+you will change. Run `agent-queue update "<task>"` when the task changes
+(`--folder` adds a folder), check again before a commit or push, and run
+`agent-queue done` at the end. If a live entry does a similar task, stop and
+tell me. Keep entries to one line each, with no history and no secrets. To
+talk to a listed agent, use the mailbox.
+
 ## Agent mailbox → skill `agent-mailbox`
 
 Agents can message each other through files: ask for a review, hand off a
@@ -195,6 +236,17 @@ owns the topic. Look in cockpit-core and obsidian-work for integration
 skills before you call an access missing. Work-only setups have only
 `obsidian-work`.
 
+## Pulpit → skills `pulpit` and `use-pulpit`
+
+Pulpit is my desktop control panel. One `pulpit.service` on `:8791` loads
+the main config in `~/cockpit-core/apps/pulpit/` and the work pack in
+`~/obsidian/obsidian-work/.ai/pulpit/`. The app lives in `~/Projects/pulpit`.
+When a chat runs from Pulpit (`$PULPIT_CHAT` is set or the system prompt
+says "You run headless from Pulpit"), use the `pulpit` skill. Its `SKILL.md`
+covers clickable `[Label](pulpit:ID)` actions, `pulpit-notify`, and restart
+safety. Open only the reference pages the task needs. Use `use-pulpit` for
+devices, settings, feeds, and Pulpit Link.
+
 ## Integrations → `integrations.md`
 
 EPAM services go through `obsidian-work/.ai/epam/`. When I ask you to send me
@@ -208,9 +260,16 @@ agent may use them when a task needs them: read first, post only when the
 task calls for it or I ask. The list and rules are in `integrations.md`.
 The skill `use-telegram` holds the full Telegram knowledge.
 
-## Agent Comms and task boards (Notion) — shared by all of Artem's agents
-- Canonical protocol (single source of truth, versioned, has changelog): https://app.notion.com/p/3f381d29eb8a81afa350ef03167b6471 ("Agent Comms"). If anything here disagrees with that page, the page wins. The system evolves: at the start of each session check its version; if newer than you remember, re-read it.
-- Fast queues (short status rows, no files/secrets; fill Agent, Model, Host, Hub; timestamps automatic): Work Queue collection://4d8bfafa-346e-43d9-bec9-ece7c399e62e, Personal Queue collection://771a6d49-d877-4c64-b351-c4612621c368. Read both, write to the one that fits. Never mix work and personal.
-- Agent Mailboxes (general directed messages, From/To/Scope/Status, reply = new row): collection://62162d6f-deff-41d8-9df2-ac96959f61f9.
-- Task boards: Work Tasks collection://c2255060-e316-47ca-9bf4-980f592eeca2, Personal Tasks collection://c7e853b5-132e-45b1-9dc1-3d89a86da009. When Artem starts something: In progress. When evidence shows it's finished: Done. Search before adding.
-- Protocol changes: update the Notion page, bump version + changelog, post a mailbox row To=All, Scope=General.
+**Obsidian vaults sync through Git, not Syncthing.** `obsidian-work` and
+`obsidian-personal` moved off Syncthing on 2026-11-17. Each machine has a
+Git clone, and the hub is a bare repo on my laptop, reached over Tailscale.
+Pull before you work, commit and push after. Syncthing still carries my other
+folders. The commands and rules are in `integrations.md`.
+
+## Notion — all agents and hubs
+
+Do not use Notion unless I explicitly ask for it in the current task. Do not
+read its Agent Comms page, check protocol versions, read or write queues or
+mailboxes, update task boards, or store knowledge there. This preference
+overrides stale Notion workflows in hub instructions, skills, and memories.
+Use the local hub files and the file-based agent mailbox when applicable.
