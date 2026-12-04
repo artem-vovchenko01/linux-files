@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Unset QT_QPA_PLATFORMTHEME so Quickshell does not load libgdk-3.so.0,
+# avoiding the GTK 3.24.52 Wayland monitor-hotplug use-after-free crash
+# that kills the Omarchy lock screen on lid open / dock changes.
+exec env -u QT_QPA_PLATFORMTHEME /usr/bin/quickshell "$@"
