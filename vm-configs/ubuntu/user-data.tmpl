@@ -1,0 +1,36 @@
+#cloud-config
+# Ubuntu autoinstall answers for the EPAM VM. install.sh fills the @...@
+# fields and serves the result to the installer once.
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  timezone: Europe/Warsaw
+  identity:
+    hostname: epam-vm
+    username: @USER@
+    password: "@USER_HASH@"
+  # LUKS on the whole disk, LVM inside. OPSWAT reads this as disk encryption.
+  storage:
+    layout:
+      name: lvm
+      sizing-policy: all
+      password: "@LUKS_PASS@"
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      - "@SSH_PUBKEY@"
+  updates: security
+  late-commands:
+    # The host drives the guest over SSH without a password prompt.
+    - echo '@USER@ ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/90-vm-host
+    - chmod 440 /target/etc/sudoers.d/90-vm-host
+    # Boot messages and the disk-unlock prompt go to the serial console,
+    # where vm.sh answers the prompt.
+    - sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="console=tty0 console=ttyS0,115200"/' /target/etc/default/grub
+    # No 30-second boot menu after a boot that did not finish.
+    - echo GRUB_RECORDFAIL_TIMEOUT=0 >> /target/etc/default/grub
+    - curtin in-target -- update-grub
+  shutdown: poweroff

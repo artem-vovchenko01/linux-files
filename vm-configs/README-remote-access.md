@@ -1,22 +1,38 @@
 # Remote access to the local VMs
 
-The QEMU VMs on this Fedora host are reachable from other tailnet peers
-(mainly `grok-bot-box`) through `tailscale serve`. Nothing is exposed to the
-internet: serve is tailnet-only (Funnel is off).
+The QEMU VMs on this host are reachable from other tailnet peers through
+`tailscale serve`. Nothing is exposed to the internet: serve is
+tailnet-only (Funnel is off).
 
 ## Port mappings
 
-| Tailnet port | Local target       | What                                  |
-| ------------ | ------------------ | ------------------------------------- |
-| 5901         | `127.0.0.1:5901`   | Ubuntu `epam-vm` VNC (`ubuntu/run.sh`) |
-| 5902         | `127.0.0.1:5902`   | Windows VNC (`windows/run_vm.sh`)     |
-| 3389         | `127.0.0.1:3389`   | Windows RDP (QEMU `hostfwd` → guest `:3389`) |
+| Tailnet port | Local target       | What                                  | On |
+| ------------ | ------------------ | ------------------------------------- | --- |
+| 5901         | `127.0.0.1:5901`   | Ubuntu `epam-vm` VNC (`ubuntu/run.sh`) | yes |
+| 5902         | `127.0.0.1:5902`   | Windows VNC (`windows/run_vm.sh`)     | no  |
+| 3389         | `127.0.0.1:3389`   | Windows RDP (QEMU `hostfwd` → guest `:3389`) | no |
 
-Peers reach them at `<laptop tailnet name>:<port>` or `<laptop tailnet IP>:<port>`.
+Peers reach them at `<host tailnet name>:<port>` or `<host tailnet IP>:<port>`.
 
-The mappings live in the system `tailscaled` state, so they survive reboots
-and `tailscaled` restarts. Check them with `tailscale serve status`. Remove
-one with `tailscale serve --tcp=<port> off`.
+Turn a mapping on with `tailscale serve --bg --tcp <port> tcp://127.0.0.1:<port>`
+and off with `tailscale serve --tcp=<port> off`. Check them with
+`tailscale serve status`. They live in the `tailscaled` state, so they
+survive reboots. The host firewall must allow traffic in on `tailscale0`.
+
+## Ubuntu VM screen
+
+```bash
+vncviewer <host tailnet name>:5901
+```
+
+The screen asks for the VNC password in `~/vms/epam-vm/vnc.pass` on the
+host. Every device on the tailnet can reach the port, so the password is
+the guard. All viewers share one screen and can all control it; closing a
+viewer changes nothing in the VM.
+
+The password is a VNC one: eight characters, weak by design of the
+protocol. To limit the port to chosen devices, add a rule in the tailnet
+access controls.
 
 ## Why tailscale serve
 
@@ -26,8 +42,8 @@ Neither listens on the LAN or on `tailscale0`. `tailscaled` accepts the
 tailnet connection and proxies it to the loopback port.
 
 ```
-grok-bot-box → tailnet → tailscaled (fedora :5901/:5902/:3389)
-             → 127.0.0.1:<port> → QEMU (VNC server, or hostfwd → guest RDP)
+peer → tailnet → tailscaled (host :5901/:5902/:3389)
+     → 127.0.0.1:<port> → QEMU (VNC server, or hostfwd → guest RDP)
 ```
 
 ## Box side
