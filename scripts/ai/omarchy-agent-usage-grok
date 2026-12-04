@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Write the Grok CLI usage record for the omarchy agents bar panel.
+
+Omarchy runs collectors only from its own bin/, but its panel shows any
+record in ~/.local/state/omarchy/agents/usage/. This writes grok.json there
+in the same shape as the claude and codex records:
+
+- limits: the weekly credit pool (or old monthly allowance), from `agent-quota --json grok`
+- stats: tokens per turn, from each session's usage.json under
+  $GROK_HOME/sessions
+
+Run by grok-usage.timer every 5 minutes. Pass --print to write to stdout.
+"""
+import datetime as dt
+import glob
+import json
+import os
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+GROK_HOME = os.environ.get("GROK_HOME", os.path.join(HOME, ".grok"))
+QUOTA = os.path.join(os.path.dirname(os.path.realpath(__file__)), "agent-quota")
+STATE = os.environ.get("XDG_STATE_HOME", os.path.join(HOME, ".local/state"))
+OUT = os.path.join(STATE, "omarchy/agents/usage/grok.json")
+
+
+def quota():
+    """The quota row of the account in GROK_HOME, or None."""
+    label = "grok-alt" if os.path.realpath(GROK_HOME).endswith(".grok-alt") else "grok"
+    try:
+        out = subprocess.run([QUOTA, "--json", label], capture_output=True,
+                             text=True, timeout=60).stdout
+        return json.loads(out)[0]
+    except (OSError, subprocess.TimeoutExpired, ValueError, IndexError):
+        return None
+
+
+def local_date(stamp):
+    return dt.datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().date()
+
+
+def stats():
+    today = dt.date.today()
+    days, dates, models, today_models = {}, set(), {}, {}
+    prompts = sessions = today_prompts = 0
+    today_sessions = set()
+    for path in glob.glob(os.path.join(GROK_HOME, "sessions/*/*/usage.json")):
+        try:
+            with open(path) as f:
+                record = json.load(f)
+        except (OSError, ValueError):
+            continue
+        sessions += 1
+        for turn in record.get("turns", []):
+            try:
+                day = local_date(turn["endedAt"])
+            except (KeyError, ValueError):
+                continue
+            prompts += 1
+            dates.add(day)
+            days[day] = days.get(day, 0) + turn.get("totalTokens", 0)
+            if day == today:
+                today_prompts += 1
+                today_sessions.add(path)
+            for model, use in turn.get("modelUsage", {}).items():
+                m = models.setdefault(model, {
+                    "inputTokens": 0, "outputTokens": 0,
+                    "cacheReadInputTokens": 0, "cacheCreationInputTokens": 0})
+                cached = use.get("cachedReadTokens", 0)
+                # Grok counts cached reads inside inputTokens; the panel
+                # expects them apart, as Anthropic reports them.
+                m["inputTokens"] += use.get("inputTokens", 0) - cached
+                m["outputTokens"] += use.get("outputTokens", 0)
+                m["cacheReadInputTokens"] += cached
+                m["cacheCreationInputTokens"] += use.get("cacheCreationTokens", 0)
+                if day == today:
+                    today_models[model] = (today_models.get(model, 0)
+                                           + use.get("totalTokens", 0))
+    week = [today - dt.timedelta(days=n) for n in range(6, -1, -1)]
+    return {
+        "hasLocalStats": True,
+        "hasPromptStats": True,
+        "todayPrompts": today_prompts,
+        "todaySessions": len(today_sessions),
+        "todayTotalTokens": sum(today_models.values()),
+        "todayTokensByModel": today_models,
+        "recentDays": [{"date": d.isoformat(), "messageCount": days.get(d, 0)}
+                       for d in week],
+        "totalPrompts": prompts,
+        "totalSessions": sessions,
+        "activeDays": len(dates),
+        "activeDates": sorted(d.isoformat() for d in dates),
+        "modelUsage": models,
+    }
+
+
+def record():
+    q = quota()
+    rec = {
+        "schemaVersion": 1,
+        "id": "grok",
+        "name": "Grok CLI",
+        "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "ready": bool(q and q["state"] != "error"),
+        "tierLabel": "",
+        "usageStatusText": "",
+        "authHelpText": "Run `grok login` to restore usage limits.",
+        "limits": [],
+    }
+    if not q or q["state"] == "error":
+        rec["usageStatusText"] = q["text"] if q else "agent-quota failed"
+    elif q["plan"] == "no allowance":
+        rec["tierLabel"] = "No CLI allowance"
+    else:
+        weekly = any(lim["label"] == "Week" for lim in q["limits"])
+        rec["tierLabel"] = "Weekly credits" if weekly else "Monthly allowance"
+        rec["limits"] = [{
+            "label": "Weekly (shared credits)" if lim["label"] == "Week" else "Monthly",
+            "percent": lim["percent"] / 100,
+            "resetsAt": dt.datetime.fromtimestamp(
+                lim["resetsAt"], dt.timezone.utc).isoformat(),
+        } for lim in q["limits"]]
+    rec.update(stats())
+    return rec
+
+
+if __name__ == "__main__":
+    text = json.dumps(record(), indent=2)
+    if "--print" in sys.argv:
+        print(text)
+        sys.exit()
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    tmp = OUT + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text + "\n")
+    os.replace(tmp, OUT)

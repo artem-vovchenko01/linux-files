@@ -1,0 +1,6 @@
+[Unit]
+Description=Write the Grok CLI usage record for the omarchy agents panel
+
+[Service]
+Type=oneshot
+ExecStart=%h/linux-files/scripts/ai/omarchy-agent-usage-grok
