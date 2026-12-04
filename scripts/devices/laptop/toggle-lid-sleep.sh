@@ -5,6 +5,8 @@
 # Usage: toggle-lid-sleep.sh [status]
 set -euo pipefail
 UNIT=lid-no-suspend.service
+# disable also deletes the unit's link, so enable takes the full path to restore it.
+SRC="$HOME/linux-files/systemd-units/$UNIT"
 
 status() {
   if systemctl --user -q is-active "$UNIT"; then
@@ -20,7 +22,7 @@ case "${1:-}" in
     if systemctl --user -q is-active "$UNIT"; then
       systemctl --user disable --now "$UNIT"
     else
-      systemctl --user enable --now "$UNIT"
+      systemctl --user enable --now "$SRC"
     fi ;;
   *) echo "usage: $(basename "$0") [status]" >&2; exit 2 ;;
 esac
