@@ -29,7 +29,10 @@ export DBUS_SESSION_BUS_ADDRESS="$desktop_bus"
     fi
 ) 9>"${XDG_RUNTIME_DIR:-/run/user/$UID}/agy-alt-init.lock"
 
-exec env -u GNOME_KEYRING_CONTROL dbus-run-session -- bash -c '
+script_dir=$(dirname "$(readlink -f "$0")")
+dbus_conf="$script_dir/agy-alt-dbus.conf"
+
+exec env -u GNOME_KEYRING_CONTROL dbus-run-session --config-file="$dbus_conf" -- bash -c '
     set -euo pipefail
     profile=$1 desktop_bus=$2 agy=$3
     shift 3

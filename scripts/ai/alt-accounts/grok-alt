@@ -32,4 +32,6 @@ unset XAI_API_KEY GROK_API_KEY
 # Same full-access posture as claude-alt: an unattended agent must never stop
 # on an approval prompt.
 command -v grok >/dev/null || { echo "anomaly: grok not found" >&2; exit 1; }
+# Grok refuses the flag twice, and callers such as Pulpit pass it themselves.
+case " $* " in *" --always-approve "*) exec grok "$@" ;; esac
 exec grok --always-approve "$@"
