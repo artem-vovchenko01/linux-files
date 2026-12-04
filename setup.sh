@@ -905,6 +905,7 @@ fi
 
 # OpenCode
 link "$LF/dotfiles/opencode/opencode.json" ~/.config/opencode/opencode.json
+link "$LF/scripts/ai/opencode" ~/.local/bin/opencode
 
 # herdr
 link "$LF/dotfiles/herdr/config.toml" ~/.config/herdr/config.toml

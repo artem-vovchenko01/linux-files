@@ -1,0 +1,27 @@
+#!/bin/bash
+# Omarchy's mise wrapper for opencode, always in bypass mode.
+# --dangerously-skip-permissions and --yolo are hidden aliases of --auto.
+# opencode accepts them only for the TUI and after `run`, so every copy is
+# dropped and one is added back where it is valid. The bash alias adds one too.
+export MISE_MINIMUM_RELEASE_AGE=0
+mise use -g --quiet "opencode" || exit 1
+
+bypass=--dangerously-skip-permissions
+args=()
+for a in "$@"; do
+  case "$a" in
+    --auto | --yolo | "$bypass") ;;
+    *) args+=("$a") ;;
+  esac
+done
+set -- "${args[@]}"
+
+subcommands=" upgrade update uninstall acp api debug auth mcp plugin models stats mini run session service reload pair serve "
+if [ "$1" = run ]; then
+  shift
+  set -- run "$bypass" "$@"
+elif [[ "$subcommands" != *" $1 "* ]]; then
+  set -- "$bypass" "$@"
+fi
+
+exec mise x "opencode" -- "opencode" "$@"

@@ -71,6 +71,735 @@
           }
         }
       }
+    },
+    "codemie": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "CodeMie (EPAM)",
+      "options": {
+        "baseURL": "http://127.0.0.1:4001/v1",
+        "apiKey": "{file:~/.codemie/proxy-gateway-key}"
+      },
+      "models": {
+        "gpt-4.1": {
+          "name": "GPT-4.1 2025-04-14",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 2,
+            "output": 8,
+            "cache_read": 0.5
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 32768
+          }
+        },
+        "gpt-4.1-mini": {
+          "name": "GPT-4.1 mini 2025-04-14",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.39999999999999997,
+            "output": 1.5999999999999999,
+            "cache_read": 0.09999999999999999
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 32768
+          }
+        },
+        "gpt-5-2025-08-07": {
+          "name": "GPT-5 2025-08-07",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 1.25,
+            "output": 10,
+            "cache_read": 0.125
+          },
+          "limit": {
+            "context": 400000,
+            "output": 128000
+          }
+        },
+        "gpt-5-mini-2025-08-07": {
+          "name": "GPT-5 Mini 2025-08-07",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.25,
+            "output": 2,
+            "cache_read": 0.024999999999999998
+          },
+          "limit": {
+            "context": 400000,
+            "output": 128000
+          }
+        },
+        "gpt-5-nano-2025-08-07": {
+          "name": "GPT-5 Nano 2025-08-07",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.049999999999999996,
+            "output": 0.39999999999999997,
+            "cache_read": 0.005
+          },
+          "limit": {
+            "context": 400000,
+            "output": 128000
+          }
+        },
+        "gpt-5-1-codex-2025-11-13": {
+          "name": "GPT-5.1 Codex 2025-11-13",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 1.25,
+            "output": 10,
+            "cache_read": 0.125
+          },
+          "limit": {
+            "context": 400000,
+            "output": 128000
+          }
+        },
+        "gpt-5-2-2025-12-11": {
+          "name": "GPT-5.2 2025-12-11",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 1.75,
+            "output": 14,
+            "cache_read": 0.175
+          },
+          "limit": {
+            "context": 400000,
+            "output": 128000
+          }
+        },
+        "gpt-5.4-2026-03-05": {
+          "name": "GPT-5.4",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 2.75,
+            "output": 16.5,
+            "cache_read": 0.275
+          },
+          "limit": {
+            "context": 400000,
+            "output": 128000
+          }
+        },
+        "gpt-5.5-2026-04-24": {
+          "name": "GPT-5.5",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 5.5,
+            "output": 33,
+            "cache_read": 0.55
+          },
+          "limit": {
+            "context": 1050000,
+            "output": 128000
+          }
+        },
+        "gpt-5.6-luna-2026-07-09": {
+          "name": "GPT-5.6 Luna",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.22,
+            "output": 1.32,
+            "cache_read": 0.022
+          },
+          "limit": {
+            "context": 1050000,
+            "output": 128000
+          }
+        },
+        "gpt-5.6-sol-2026-07-09": {
+          "name": "GPT-5.6 Sol",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 4.4,
+            "output": 22,
+            "cache_read": 0.44
+          },
+          "limit": {
+            "context": 1050000,
+            "output": 128000
+          }
+        },
+        "gpt-5.6-terra-2026-07-09": {
+          "name": "GPT-5.6 Terra",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 2.2,
+            "output": 13.200000000000001,
+            "cache_read": 0.22
+          },
+          "limit": {
+            "context": 1050000,
+            "output": 128000
+          }
+        },
+        "gpt-6-luna": {
+          "name": "GPT-6 Luna",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.09999999999999999,
+            "output": 0.5,
+            "cache_read": 0.01
+          },
+          "limit": {
+            "context": 1050000,
+            "output": 128000
+          }
+        },
+        "gpt-6-sol": {
+          "name": "GPT-6 Sol",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 2,
+            "output": 10,
+            "cache_read": 0.19999999999999998
+          },
+          "limit": {
+            "context": 1050000,
+            "output": 128000
+          }
+        },
+        "gpt-6.1-sol": {
+          "name": "GPT-6.1 Sol",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 2,
+            "output": 10,
+            "cache_read": 0.09999999999999999
+          },
+          "limit": {
+            "context": 1050000,
+            "output": 128000
+          }
+        },
+        "gpt-6.1-terra-2026-10-26": {
+          "name": "GPT-6.1 Terra",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 1,
+            "output": 5,
+            "cache_read": 0.049999999999999996
+          },
+          "limit": {
+            "context": 1050000,
+            "output": 128000
+          }
+        },
+        "gpt-6.2-sol": {
+          "name": "GPT-6.2 Sol",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 2,
+            "output": 10,
+            "cache_read": 0.09999999999999999
+          },
+          "limit": {
+            "context": 1050000,
+            "output": 128000
+          }
+        },
+        "deepseek-v4-pro": {
+          "name": "DeepSeek V4 Pro",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 1.74,
+            "output": 3.48,
+            "cache_read": 0.145
+          },
+          "limit": {
+            "context": 65536,
+            "output": 65536
+          }
+        },
+        "gemini-3-flash": {
+          "name": "Gemini 3 Flash",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.5,
+            "output": 3,
+            "cache_read": 0.049999999999999996
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          }
+        },
+        "gemini-3.1-pro": {
+          "name": "Gemini 3.1 Pro",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 2,
+            "output": 12,
+            "cache_read": 0.19999999999999998
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          }
+        },
+        "gemini-3.5-flash": {
+          "name": "Gemini 3.5 Flash",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 1.5,
+            "output": 9,
+            "cache_read": 0.15
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          }
+        },
+        "gemini-3.7-flash": {
+          "name": "Gemini 3.7 Flash",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.75,
+            "output": 3.75,
+            "cache_read": 0.075
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          }
+        },
+        "gemini-3.8-flash": {
+          "name": "Gemini 3.8 Flash",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.75,
+            "output": 3.75,
+            "cache_read": 0.075
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          }
+        },
+        "gemini-4-argon": {
+          "name": "Gemini 4 Argon",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.19999999999999998
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          }
+        },
+        "gemini-4-carbon": {
+          "name": "Gemini 4 Carbon",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.19999999999999998
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          }
+        },
+        "gemini-4-hydrogen": {
+          "name": "Gemini 4 Hydrogen",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 1.5,
+            "output": 7.5,
+            "cache_read": 0.075
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          }
+        },
+        "claude-4-5-sonnet-vertex": {
+          "name": "VertexAI Claude Sonnet 4.5",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 3,
+            "output": 15,
+            "cache_read": 0.3
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-sonnet-4-6-vertex": {
+          "name": "VertexAI Claude Sonnet 4.6",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 3,
+            "output": 15,
+            "cache_read": 0.3
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-opus-4-6-vertex": {
+          "name": "VertexAI Claude Opus 4.6",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 5,
+            "output": 25,
+            "cache_read": 0.5
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-4-5-sonnet": {
+          "name": "Bedrock Claude 4.5 Sonnet",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 3.3000000000000003,
+            "output": 16.5,
+            "cache_read": 0.33
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-sonnet-4-6": {
+          "name": "Bedrock Claude Sonnet 4.6",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 3.3000000000000003,
+            "output": 16.5,
+            "cache_read": 0.33
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-sonnet-5": {
+          "name": "Bedrock Claude Sonnet 5",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 2.2,
+            "output": 11,
+            "cache_read": 0.22
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-sonnet-5-5": {
+          "name": "Bedrock Claude Sonnet 5.5",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 2.2,
+            "output": 11,
+            "cache_read": 0.11
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-opus-4-5-20251101": {
+          "name": "Bedrock Claude Opus 4.5",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 5,
+            "output": 25,
+            "cache_read": 0.5
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-opus-4-6-20260205": {
+          "name": "Bedrock Claude Opus 4.6",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 5.5,
+            "output": 27.5,
+            "cache_read": 0.55
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-opus-4-7": {
+          "name": "Bedrock Claude Opus 4.7",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 5.5,
+            "output": 27.5,
+            "cache_read": 0.55
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-opus-4-8": {
+          "name": "Bedrock Claude Opus 4.8",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 5,
+            "output": 25,
+            "cache_read": 0.5
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-opus-5": {
+          "name": "Bedrock Claude Opus 5",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 5.5,
+            "output": 27.5,
+            "cache_read": 0.55
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-opus-5-5": {
+          "name": "Bedrock Claude Opus 5.5",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 4.4,
+            "output": 22,
+            "cache_read": 0.22
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-haiku-4-5-20251001": {
+          "name": "Bedrock Claude Haiku 4.5",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 1,
+            "output": 5,
+            "cache_read": 0.09999999999999999
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-haiku-5-5": {
+          "name": "Bedrock Claude Haiku 5.5",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.11,
+            "output": 0.55,
+            "cache_read": 0.011
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "qwen.qwen3-coder-30b-a3b-v1": {
+          "name": "Bedrock Qwen3 Coder 30B A3B",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.15,
+            "output": 0.6
+          },
+          "limit": {
+            "context": 262144,
+            "output": 131072
+          }
+        },
+        "qwen.qwen3-coder-480b-a35b-v1": {
+          "name": "Bedrock Qwen3 Coder 480B A35B",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.44999999999999996,
+            "output": 1.7999999999999998
+          },
+          "limit": {
+            "context": 262144,
+            "output": 131072
+          }
+        },
+        "moonshotai.kimi-k2.5": {
+          "name": "Bedrock MoonshotAI Kimi K2.5",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0.6,
+            "output": 3
+          },
+          "limit": {
+            "context": 262144,
+            "output": 131072
+          }
+        },
+        "grok-4.6": {
+          "name": "Grok 4.6",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 2.2,
+            "output": 6.6000000000000005,
+            "cache_read": 0.55
+          },
+          "limit": {
+            "context": 128000,
+            "output": 4096
+          }
+        },
+        "claude-sonnet-4-5-20250929": {
+          "name": "Bedrock Claude 4.5 Sonnet",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 3.3000000000000003,
+            "output": 16.5,
+            "cache_read": 0.33
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "sy-signal-gpt": {
+          "name": "SY Signal GPT",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "limit": {
+            "context": 128000,
+            "output": 4096
+          }
+        },
+        "sy-signal-claude": {
+          "name": "SY Signal Claude",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "limit": {
+            "context": 128000,
+            "output": 4096
+          }
+        },
+        "sy-claude-premium": {
+          "name": "SY Claude Premium",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "limit": {
+            "context": 128000,
+            "output": 4096
+          }
+        },
+        "claude-router-standard": {
+          "name": "Claude Router Standard",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "claude-router-premium": {
+          "name": "Claude Router Premium",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "limit": {
+            "context": 200000,
+            "output": 64000
+          }
+        },
+        "gpt-router-standard": {
+          "name": "GPT Router Standard",
+          "reasoning": true,
+          "tool_call": true,
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "limit": {
+            "context": 128000,
+            "output": 4096
+          }
+        }
+      }
     }
   },
   "mcp": {
