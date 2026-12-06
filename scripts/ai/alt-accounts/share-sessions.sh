@@ -36,6 +36,7 @@ share_sessions() {
     lnk=$alt/$name
 
     [ -L "$lnk" ] && [ "$(readlink "$lnk")" = "$tgt" ] && continue
+    [ -L "$lnk" ] && [ -e "$tgt" ] && [ "$(readlink -f "$lnk")" = "$(readlink -f "$tgt")" ] && continue
 
     if [ "$kind" = dir ]; then
       mkdir -p "$tgt"

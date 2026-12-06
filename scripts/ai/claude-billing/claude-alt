@@ -6,9 +6,10 @@
 # Uses a separate config dir (~/.claude-alt) so both accounts stay logged
 # in at the same time: ~/.claude keeps the Max login, ~/.claude-alt keeps
 # the Pro login. That dir also roots the recorded sessions. The session
-# stores are symlinks into ~/DATA/agentic-context, made by its
-# link-contexts.sh for both homes, so --resume reaches the same transcripts
-# from either account. Everything else is a plain passthrough
+# stores in ~/.claude-alt are symlinks to the ones in ~/.claude (or into
+# ~/DATA/agentic-context, where link-contexts.sh made them), so --resume
+# reaches the same transcripts from either account. Everything else is a
+# plain passthrough
 # to `claude`, so this works interactively, headless (claude-alt -p ...),
 # and for auth (claude-alt auth login / status).
 #
@@ -23,13 +24,15 @@
 
 export CLAUDE_CONFIG_DIR="$HOME/.claude-alt"
 
-# projects/, file-history/, tasks/ and plans/ are the synced stores above.
-# The machine-local side stores a resumed session reads (shell snapshots,
-# captured env) and the prompt history are shared with ~/.claude here.
+# Share session transcripts, file history, tasks, plans, and machine-local
+# state with ~/.claude so --resume works across both accounts even on
+# machines without ~/DATA/agentic-context. When link-contexts.sh already
+# pointed both homes at the same synced directory, share_sessions keeps it.
 # .claude.json and .credentials.json stay apart: they carry the account
 # identity and the login.
 . "$HOME/linux-files/scripts/ai/alt-accounts/share-sessions.sh"
 share_sessions "$HOME/.claude" "$CLAUDE_CONFIG_DIR" \
+  dir:projects dir:sessions dir:file-history dir:tasks dir:plans \
   dir:shell-snapshots dir:session-env file:history.jsonl
 
 # These env vars outrank the OAuth login in Claude Code's auth precedence,
