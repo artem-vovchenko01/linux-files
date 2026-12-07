@@ -23,6 +23,9 @@
 export GROK_HOME="$HOME/.grok-alt"
 mkdir -p "$GROK_HOME"
 
+. "$(dirname "$(readlink -f "$0")")/share-sessions.sh"
+share_sessions "$HOME/.grok" "$GROK_HOME" dir:sessions
+
 # XAI_API_KEY authenticates Grok on its own, ahead of the stored browser
 # login, so leaving it set would bill the key's account instead of the one
 # this wrapper logged in. GROK_API_KEY is not a Grok CLI variable, but

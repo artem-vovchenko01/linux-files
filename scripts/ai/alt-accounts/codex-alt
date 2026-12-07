@@ -31,7 +31,7 @@ mkdir -p "$CODEX_HOME"
 export CODEX_SQLITE_HOME="$HOME/.codex"
 . "$(dirname "$(readlink -f "$0")")/share-sessions.sh"
 share_sessions "$HOME/.codex" "$CODEX_HOME" \
-  dir:automations file:session_index.jsonl file:history.jsonl
+  dir:sessions dir:automations file:session_index.jsonl file:history.jsonl
 
 # These outrank the stored login or redirect requests before they reach the
 # API, so a parent session's setup can never take over billing here.
