@@ -236,6 +236,14 @@ owns the topic. Look in cockpit-core and obsidian-work for integration
 skills before you call an access missing. Work-only setups have only
 `obsidian-work`.
 
+Use the relevant hub as context by default when it is available. Keep personal
+context out of work tasks unless I ask for it.
+
+## Opening links on Fedora
+
+When I ask to open a link on this computer, open it in local Chromium with
+`chromium-browser --new-window URL`.
+
 ## Pulpit → skills `pulpit` and `use-pulpit`
 
 Pulpit is my desktop control panel. One `pulpit.service` on `:8791` loads
