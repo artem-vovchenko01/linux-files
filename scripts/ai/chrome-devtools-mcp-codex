@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Chrome DevTools MCP server for Codex.
+# The browser profile is persistent, so logins and cookies survive restarts.
+# With a display (desktop session) the browser window is visible; without one
+# (SSH) it runs headless on the same profile.
+set -euo pipefail
+
+PROFILE="${CODEX_CHROME_PROFILE:-$HOME/.local/share/codex-chrome-profile}"
+mkdir -p "$PROFILE"
+
+ARGS=(
+  -y chrome-devtools-mcp@latest
+  --executable-path=/usr/bin/chromium-browser
+  --user-data-dir="$PROFILE"
+  --ignore-default-chrome-arg=--disable-extensions
+)
+
+if [[ -z "${WAYLAND_DISPLAY:-}" && -z "${DISPLAY:-}" ]]; then
+  ARGS+=(--headless)
+fi
+
+exec npx "${ARGS[@]}" "$@"
