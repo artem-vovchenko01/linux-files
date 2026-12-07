@@ -44,19 +44,25 @@ exec env -u GNOME_KEYRING_CONTROL dbus-run-session --config-file="$dbus_conf" --
     unset unlock
     trap '"'"'kill "$keyring_pid" 2>/dev/null || true; wait "$keyring_pid" 2>/dev/null || true'"'"' EXIT
     gdbus wait --session --timeout 5 org.freedesktop.secrets
+    # Asks only whether agy'"'"'s login item exists. Google'"'"'s terms do not let
+    # other tools read agy'"'"'s OAuth token, so nothing here reads the secret.
+    # The keyring answers on the bus a moment before its items can be found.
+    has_login() {
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+            gdbus call --session --dest org.freedesktop.secrets \
+                --object-path /org/freedesktop/secrets \
+                --method org.freedesktop.Secret.Service.SearchItems \
+                "{\"service\": \"gemini\", \"username\": \"antigravity\"}" 2>/dev/null |
+                grep -q "objectpath '"'"'/" && return 0
+            sleep 0.2
+        done
+        return 1
+    }
     case "${1-}" in
         login) shift ;;
-        auth-json)
-            secret-tool lookup service gemini username antigravity
-            exit
-            ;;
-        auth-status)
-            secret-tool lookup service gemini username antigravity |
-                jq -er ".id_token_email | select(type == \"string\" and length > 0)"
-            exit
-            ;;
+        auth-status) has_login; exit ;;
     esac
-    if [[ ! -t 0 ]] && ! secret-tool lookup service gemini username antigravity >/dev/null; then
+    if [[ ! -t 0 ]] && ! has_login; then
         printf "%s\n" "Run agy-alt login in a terminal first." >&2
         exit 1
     fi
