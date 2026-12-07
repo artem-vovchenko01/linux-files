@@ -783,12 +783,24 @@ link "$LF/systemd-units/ai-setup-audit-remind.timer" "$USER_UNITS/ai-setup-audit
 link "$LF/systemd-units/tailscale-keep-up.service" "$USER_UNITS/tailscale-keep-up.service"
 link "$LF/systemd-units/tailscale-keep-up.timer" "$USER_UNITS/tailscale-keep-up.timer"
 
+# GDM autologin leaves the login keyring locked. This service unlocks it
+# with a stored password; it stays idle until
+# `keyring-autounlock rekey` gives the keyring a random password.
+KAU=keyring-autounlock
+if command -v gnome-shell &>/dev/null; then
+	link "$LF/scripts/de/gnome/$KAU.py" ~/.local/bin/$KAU
+	link "$LF/systemd-units/$KAU.service" "$USER_UNITS/$KAU.service"
+fi
+
 # No user bus (e.g. a bare ssh login) is not a reason to abort.
 systemctl --user daemon-reload || true
 systemctl --user enable captive-portal-watch.service || true
 systemctl --user enable --now grok-usage.timer || true
 systemctl --user enable --now ai-setup-audit-remind.timer || true
 systemctl --user enable --now tailscale-keep-up.timer || true
+if [ -L "$USER_UNITS/$KAU.service" ]; then
+	systemctl --user enable $KAU.service || true
+fi
 
 # The timer accepts proven Grok Bot boxes into Syncthing. Its installer
 # creates any pairing secret it can't find, so run it only after the hubs

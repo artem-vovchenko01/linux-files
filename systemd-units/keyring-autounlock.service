@@ -1,0 +1,19 @@
+[Unit]
+Description=Unlock the GNOME login keyring after autologin
+# Finish the first unlock before the shell and autostart apps come up,
+# so no app sees a locked keyring and opens a password prompt.
+PartOf=graphical-session.target
+After=dbus.socket
+Before=graphical-session-pre.target
+ConditionPathExists=%h/.config/keyring-autounlock/password
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/python3 -I %h/linux-files/scripts/de/gnome/keyring-autounlock.py run
+TimeoutStartSec=20
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session-pre.target
