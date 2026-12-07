@@ -136,7 +136,14 @@ internet, and credentials or permissions that widen access. Propose the
 change, explain the effect, and wait for my yes. Reads and audits are
 always fine.
 
-## Git branches and PRs → `git-and-prs.md`
+## Git sync, branches, and PRs → `git-and-prs.md`
+
+Keep synced repositories clean and pushed across devices. Pull before you edit,
+commit your changes cleanly when done, resolve straightforward merge or rebase
+conflicts yourself, and push to every configured push remote (`origin`/`hub`,
+plus `local` when present). Never force-push. Escalate to me only when a
+conflict or state genuinely needs human judgment (incompatible edits to the
+same prose or decision, suspected secrets, or unrecoverable history).
 
 Open PRs as **drafts** unless I ask otherwise. Branch names carry the ticket:
 `<type>/TICKET-123-short-description`, with the type taken from what the
@@ -271,8 +278,9 @@ The skill `use-telegram` holds the full Telegram knowledge.
 **Obsidian vaults sync through Git, not Syncthing.** `obsidian-work` and
 `obsidian-personal` moved off Syncthing on 2026-11-17. Each machine has a
 Git clone, and the hub is a bare repo on my laptop, reached over Tailscale.
-Pull before you work, commit and push after. Syncthing still carries my other
-folders. The commands and rules are in `integrations.md`.
+Pull before you work, commit, resolve straightforward conflicts, and push
+after. Syncthing still carries my other folders. The commands and rules are
+in `integrations.md`.
 
 ## Notion — all agents and hubs
 

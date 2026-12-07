@@ -55,9 +55,11 @@ a task needs them, not only Grok Bot:
 
 Rules:
 
-- Read first. The replica in `~/obsidian/obsidian-personal/Telegram.md`
-  is a read-only copy of the knowledge chats. It does not mirror
-  `AI assisted learning` yet, so read that group live.
+- Read first. The knowledge chats are curated daily at 16:00 into the
+  notes of `~/obsidian/obsidian-personal` (skill `telegram-to-vault`), so
+  search the vault. The raw messages sit in
+  `~/obsidian/obsidian-personal/.ai/telegram-replica/messages/`. Neither
+  covers `AI assisted learning`, so read that group live.
 - Add or delete a task only when I ask. Keep the `P` or `W` numbering when
   you add an item.
 - Post into a channel only when the task calls for it or I ask.
@@ -91,11 +93,16 @@ How it works:
 Rules for agents:
 
 - Before you work: `git pull --rebase --autostash hub main`.
-- After you work: commit with a plain message, then `git push hub main`.
-- If the push is rejected, pull again and retry. Never force-push.
-- If a pull stops on a conflict, stop and tell me. Do not guess a merge.
-- The laptop must be on. If the hub is unreachable, work locally and push
-  later.
+- After you work: commit your changes cleanly with a plain message, then
+  `git push hub main` (and `git push local main` when `local` is configured).
+- If the push is rejected, pull with rebase again and retry. Never force-push.
+- If a pull or rebase hits a conflict, resolve it yourself when the intent is
+  clear (independent additions, index lines, logs, watermarks, non-overlapping
+  sections), verify the merged result, continue the rebase, and push.
+  Escalate to me only when both sides edit the same prose or decision
+  incompatibly and you cannot safely keep both.
+- The laptop must be on. If the hub is unreachable, commit locally and push
+  once reachable.
 - Git does not carry gitignored files. Tokens, PATs, cookies, and `assets/`
   in the work vault do not travel any more. Copy a new or rotated token to
   each machine by hand.

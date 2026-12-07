@@ -1,4 +1,13 @@
-# Git branches and pull requests
+# Git sync, branches, and pull requests
+
+## auto-commit, push, and resolve conflicts by default
+
+I work across several devices and do not want uncommitted or unpushed changes piling up. In synced repositories (hubs, vaults, configs, and personal projects), keep git state clean automatically unless I ask you to hold commits or leave changes local:
+
+- **Before you edit:** pull with rebase (`git pull --rebase --autostash <primary> <branch>`).
+- **After you edit:** review `git status`, stage and commit your changes with a plain, accurate message (group logically; leave another active agent's unrelated work-in-progress untouched when co-editing), pull/rebase if the remote moved, and push to every configured push remote (`origin` or `hub`, plus `local` backup when configured). Never force-push.
+- **When a pull or rebase hits a conflict:** resolve it yourself whenever the intent is clear — for example independent additions, index or changelog lines, session notes, timestamps, watermarks, or non-overlapping edits where keeping both sides is unambiguous. Verify the merged result (and run tests or syntax checks in code repos), continue the rebase, and push.
+- **Escalate only when needed:** stop and ask me when both sides change the same prose, rule, or design decision incompatibly and picking a winner risks losing my intent, when a file may contain secrets, or when history is broken beyond a safe rebase.
 
 ## create PRs as drafts by default
 
