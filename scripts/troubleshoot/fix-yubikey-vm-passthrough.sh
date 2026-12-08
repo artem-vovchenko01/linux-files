@@ -42,47 +42,8 @@ echo "pcscd: $(systemctl is-active pcscd.service || true)"
 [ "$REATTACH" = 1 ] || exit 0
 
 if [ ! -S "$SOCK" ]; then
-  echo "EPAM VM is not running: the key attaches when it starts"
+  echo "EPAM VM is not running: attach the key after starting the VM"
   exit 0
 fi
 
-# Detach the usb-host device that carries the YubiKey (vendor 0x1050), wait for
-# the guest to see the unplug, then add it back on the guest's xHCI bus.
-python3 - "$SOCK" <<'PY'
-import json, socket, sys, time
-
-s = socket.socket(socket.AF_UNIX)
-s.connect(sys.argv[1])
-f = s.makefile("rwb")
-f.readline()
-
-
-def call(name, **args):
-    msg = {"execute": name}
-    if args:
-        msg["arguments"] = args
-    f.write(json.dumps(msg).encode() + b"\n")
-    f.flush()
-    while True:
-        reply = json.loads(f.readline())
-        if "event" in reply:
-            continue
-        if "error" in reply:
-            sys.exit(f"{name}: {reply['error']['desc']}")
-        return reply["return"]
-
-
-call("qmp_capabilities")
-for root in ("/machine/peripheral", "/machine/peripheral-anon"):
-    for child in call("qom-list", path=root):
-        if child["type"] != "child<usb-host>":
-            continue
-        path = f"{root}/{child['name']}"
-        if call("qom-get", path=path, property="vendorid") == 0x1050:
-            call("device_del", id=path)
-            time.sleep(4)
-
-call("device_add", driver="usb-host", vendorid=0x1050, productid=0x0407,
-     bus="xhci.0", id="yubikey")
-print("YubiKey re-attached to the VM")
-PY
+exec "$HOME/linux-files/scripts/vm/vm.sh" key ubuntu reattach

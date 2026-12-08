@@ -3,13 +3,14 @@
 #   up        start headless; ubuntu resumes its saved state or unlocks its disk
 #   down      stop; ubuntu saves its state first (next `up` takes seconds)
 #   off       full guest shutdown of a running VM (a saved state stays)
-#   key on|off  (ubuntu) hand the YubiKey to the VM, or back to the host
+#   key on|off|reattach|test  (ubuntu) YubiKey passthrough, force re-detect, test
 #   ssh [cmd] (ubuntu) shell or one command in the guest
 #   connect   open a VNC viewer on this desktop
 #   status | shot | reset | ctl ...
 set -euo pipefail
 cmd=${1:-status}; vm=${2:-}
 CTL=~/obsidian/obsidian-work/.agents/skills/epam-vm-control/scripts/vmctl.py
+YKEY=$(dirname "$(readlink -f "$0")")/yubikey.py
 savestate=0
 case "$vm" in
   ubuntu) dir=~/vms/epam-vm; port=5901; run=$dir/run.sh; savestate=1 ;;
@@ -63,7 +64,7 @@ vncpass() { # QEMU starts with no VNC password; every login fails until set
   qmp set_password "{\"protocol\":\"vnc\",\"password\":\"$(cat "$dir/vnc.pass")\"}" >/dev/null
 }
 save() { # write the guest RAM to state.mig and quit QEMU
-  qmp device_del '{"id":"yubikey"}' >/dev/null 2>&1 && sleep 2
+  EPAM_VM_DIR=$dir python3 "$YKEY" off >/dev/null 2>&1 || true
   qmp stop >/dev/null
   qmp migrate-set-parameters '{"max-bandwidth":10737418240}' >/dev/null
   qmp migrate "{\"uri\":\"file:$dir/state.tmp\"}" >/dev/null
@@ -86,6 +87,11 @@ st() {
   timeout 1 bash -c "</dev/tcp/127.0.0.1/$2" 2>/dev/null \
     && echo -n "127.0.0.1:$2 up" || echo -n down
   [ "$1" = ubuntu ] && [ -f ~/vms/epam-vm/state.mig ] && echo -n "  (saved state)"
+  if [ "$1" = ubuntu ]; then
+    local yk
+    yk=$(EPAM_VM_DIR=~/vms/epam-vm python3 "$YKEY" short 2>/dev/null || true)
+    [ -n "$yk" ] && echo -n "  $yk"
+  fi
   echo
 }
 case "$cmd" in
@@ -139,17 +145,8 @@ case "$cmd" in
       sleep 1
     done ;;
   key)
-    attached=0
-    qmp qom-list '{"path":"/machine/peripheral"}' | grep -q '"yubikey"' && attached=1
-    case "${3:-}" in
-      on) if [ "$attached" = 1 ]; then echo "YubiKey: already in the VM"; else
-            qmp device_add '{"driver":"usb-host","vendorid":4176,"productid":1031,"bus":"xhci.0","id":"yubikey"}' >/dev/null
-            echo "YubiKey: handed to the VM"; fi ;;
-      off) if [ "$attached" = 0 ]; then echo "YubiKey: already on the host"; else
-             qmp device_del '{"id":"yubikey"}' >/dev/null
-             echo "YubiKey: back on the host"; fi ;;
-      *) echo "usage: vm.sh key ubuntu on|off"; exit 2 ;;
-    esac ;;
+    [ "$vm" = ubuntu ] || { echo "YubiKey passthrough is only configured for ubuntu"; exit 2; }
+    EPAM_VM_DIR=$dir exec python3 "$YKEY" "${3:-test}" ;;
   ssh) shift 2; gssh "$@" ;;
   reset) qmp system_reset ;;
   shot) VMCTL_DIR=$dir python3 "$CTL" shot ;;
