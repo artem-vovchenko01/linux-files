@@ -38,6 +38,7 @@ out = {
     "kernel_errors": [],
     "kernel_disconnects": [],
     "pcscd": "unknown",
+    "chrome": None,
 }
 
 for d in sorted(glob.glob("/sys/bus/usb/devices/*")):
@@ -169,6 +170,57 @@ try:
         capture_output=True, text=True, timeout=2,
     )
     out["pcscd"] = p.stdout.strip() or "inactive"
+except Exception:
+    pass
+
+# Check VM Chrome (if CDP :9222 is up) for extensions intercepting WebAuthn
+# (e.g. Bitwarden passkey prompt swallowing navigator.credentials.get).
+try:
+    import urllib.request
+    with urllib.request.urlopen("http://127.0.0.1:9222/json/list", timeout=1.5) as r:
+        targets = json.loads(r.read())
+    bw_id = "nngceckbapebfimnlniiiahkandclblb"
+    bw_active = any(bw_id in (t.get("url") or "") for t in targets)
+    bw_locked = any(bw_id in (t.get("url") or "") and "#/lock" in (t.get("url") or "") for t in targets)
+    fido_tabs = [
+        t for t in targets
+        if t.get("type") == "page" and any(
+            k in (t.get("url") or "").lower()
+            for k in ("/bridge/fido", "login.microsoft", "webauthn", "passkey")
+        )
+    ]
+    intercepted_urls = []
+    if fido_tabs:
+        js = (
+            "const tids = " + json.dumps([t["id"] for t in fido_tabs[:4]]) + ";"
+            "(async () => {"
+            " const ver = await (await fetch('http://127.0.0.1:9222/json/version')).json();"
+            " const ws = new WebSocket(ver.webSocketDebuggerUrl);"
+            " await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });"
+            " let id = 0; const pend = new Map();"
+            " ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { const p = pend.get(m.id); pend.delete(m.id); m.error ? p.rej(m.error) : p.res(m.result); } };"
+            " const send = (method, params={}, sid) => new Promise((res, rej) => { const mid = ++id; pend.set(mid, {res, rej}); const msg = {id: mid, method, params}; if (sid) msg.sessionId = sid; ws.send(JSON.stringify(msg)); });"
+            " const hits = [];"
+            " for (const tid of tids) {"
+            "  try {"
+            "   const {sessionId} = await send('Target.attachToTarget', {targetId: tid, flatten: true});"
+            "   const ev = await send('Runtime.evaluate', {expression: 'JSON.stringify({host: location.host, native: !!(navigator.credentials && navigator.credentials.get && /\\\\[native code\\\\]/.test(navigator.credentials.get.toString()))})', returnByValue: true}, sessionId);"
+            "   const v = JSON.parse(ev.result.value || '{}');"
+            "   if (v.host && v.native === false) hits.push(v.host);"
+            "  } catch (_) {}"
+            " }"
+            " console.log(JSON.stringify(hits)); ws.close();"
+            "})().catch(() => { console.log('[]'); });"
+        )
+        nr = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=3)
+        if nr.returncode == 0 and nr.stdout.strip():
+            intercepted_urls = sorted(set(json.loads(nr.stdout.strip())))
+    out["chrome"] = {
+        "cdp": True,
+        "bw_active": bw_active,
+        "bw_locked": bw_locked,
+        "intercepted_hosts": intercepted_urls,
+    }
 except Exception:
     pass
 
@@ -520,6 +572,18 @@ def cmd_test():
     else:
         print("Guest CTAP2:  skipped (no writable FIDO hidraw device)")
 
+    chrome = probe.get("chrome")
+    chrome_blocker = False
+    if chrome and chrome.get("intercepted_hosts"):
+        chrome_blocker = True
+        hosts = ", ".join(chrome["intercepted_hosts"])
+        extra = " (Bitwarden vault is LOCKED!)" if chrome.get("bw_locked") else (" (Bitwarden extension active)" if chrome.get("bw_active") else "")
+        print(f"Guest Chrome: WARNING — extension overrides navigator.credentials.get on {hosts}{extra}")
+        print("              Chrome never reaches the YubiKey while Bitwarden intercepts passkeys.")
+        print("              Fix: Bitwarden → Settings → Notifications → turn off 'Ask to save and use passkeys' (or exclude login.microsoft.com), then reload the tab.")
+    elif chrome and chrome.get("bw_active"):
+        print("Guest Chrome: CDP ok (Bitwarden extension active; no open FIDO tab intercepted)")
+
     # Check recent disconnects / errors on both host and guest
     host_ev = host_recent_usb_events(host_keys[0]["port"]) if host_keys else []
     g_errs = probe.get("kernel_errors") or []
@@ -547,6 +611,9 @@ def cmd_test():
         return 1
 
     if probe["ctap"] and probe["ctap"].get("ok"):
+        if chrome_blocker:
+            print("Verdict:      KEY OK IN VM, BUT BLOCKED IN CHROME by extension (Bitwarden passkey interceptor — disable or exclude login.microsoft.com)")
+            return 1
         if g_disc or host_ev:
             print("Verdict:      READY in VM (FIDO works now, but USB bounced recently — if flaky, use a direct USB port)")
         else:
@@ -599,6 +666,10 @@ def _do_attach(host_key, force=False, reason=""):
             f"YubiKey: {prefix}handed to VM and verified — "
             f"{format_ctap(probe['ctap'], probe['fido_rw'])}"
         )
+        chrome = probe.get("chrome") or {}
+        if chrome.get("intercepted_hosts"):
+            hosts = ", ".join(chrome["intercepted_hosts"])
+            print(f"Warning: Bitwarden/extension is overriding WebAuthn on {hosts} — Chrome won't reach the YubiKey until you turn off Bitwarden passkeys (or exclude that site) and reload.")
         host_ev = host_recent_usb_events(host_key["port"])
         if host_ev:
             print(f"Note: host USB hub/port disconnected recently ({len(host_ev)}x in 5m). If touch drops, try a direct USB port.")
@@ -643,6 +714,10 @@ def cmd_on():
                 f"YubiKey: already in the VM and working — "
                 f"{format_ctap(probe['ctap'], probe['fido_rw'])}"
             )
+            chrome = probe.get("chrome") or {}
+            if chrome.get("intercepted_hosts"):
+                hosts = ", ".join(chrome["intercepted_hosts"])
+                print(f"Warning: Bitwarden/extension is overriding WebAuthn on {hosts} — Chrome won't reach the YubiKey until you turn off Bitwarden passkeys (or exclude that site) and reload.")
             host_ev = host_recent_usb_events(hk["port"])
             if host_ev:
                 print(f"Note: host USB hub/port disconnected recently ({len(host_ev)}x in 5m). If touch fails, click 'YubiKey: Force re-detect' or use a direct USB port.")
