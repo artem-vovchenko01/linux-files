@@ -15,6 +15,7 @@ switch it back. This check catches that before a weak model does real work.
 Use what the harness tells you, not your own guess about who you are.
 
 - **Claude Code**: the system prompt names the model and its exact ID.
+- **Muse Code**: the system prompt names the model and its exact ID (for example `muse-wonder-1.0`).
 - **Codex**: the session's model, or `model` in `~/.codex/config.toml`
   (`~/.codex-alt/config.toml` for `codex-alt`).
 - **Other agents** (Grok CLI, OpenCode, Cursor agent, Muse, Antigravity,
@@ -29,6 +30,7 @@ If you cannot tell which model you are, treat it as below the bar and ask.
 | Claude | Opus 5.5, Fable 5.1 | Sonnet, Haiku, older Opus |
 | OpenAI (Codex) | `gpt-6.2-sol` | `gpt-6.2-astra`, `gpt-6.1-*`, any `gpt-6*`/`gpt-5*` other than `gpt-6.2-sol`, `-luna` models |
 | Gemini | Gemini 4 Neon (on par with or slightly better than Opus 5.5 in benchmarks; the only usable Gemini model on current subscription), Gemini Carbon (strong, but not included in current subscription) | other Gemini models |
+| Muse (Meta) | Muse Wonder (`muse-wonder-1.0`) | other Muse models, or unknown Muse models |
 | Anything else | a top model of its vendor, as strong as the above | anything smaller, or unknown |
 
 When a newer model comes out, a model at least as strong as the bar passes.
