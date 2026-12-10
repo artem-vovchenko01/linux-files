@@ -77,8 +77,8 @@ o.bind("SUPER + U", "Pulpit control panel", os.getenv("HOME") .. "/Projects/pulp
 -- and starts live voice with smart model/folder routing (replaces Omarchy's
 -- Docker TUI); Shift+Print captures a region and opens the same popup under it.
 hl.unbind("SUPER + SHIFT + D")
-o.bind("SUPER + A", "Pulpit quick chat and actions", os.getenv("HOME") .. "/Projects/pulpit/pulpit-ask")
-o.bind("SUPER + SHIFT + D", "Pulpit live voice with screen snap", os.getenv("HOME") .. "/Projects/pulpit/pulpit-voice")
+o.bind("SUPER + A", "Pulpit popup: quick AI chat and actions", os.getenv("HOME") .. "/Projects/pulpit/pulpit-ask")
+o.bind("SUPER + SHIFT + D", "Pulpit AI voice popup with screen snap", os.getenv("HOME") .. "/Projects/pulpit/pulpit-voice")
 o.bind("SUPER + SHIFT + K", "Pulpit global Ctrl+K palette", os.getenv("HOME") .. "/Projects/pulpit/pulpit-palette")
 o.bind("SHIFT + PRINT", "Screenshot with AI bar", os.getenv("HOME") .. "/Projects/pulpit/pulpit-shot")
 
