@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Mark Artem's hub folders as trusted in every local agent CLI account.
+
+Usage: agent-trust [--check] [EXTRA_FOLDER ...]
+
+Covers Claude Code (~/.claude.json, ~/.claude/.claude.json, ~/.claude-*/),
+Codex (~/.codex*/config.toml), Grok (~/.grok*/trusted_folders.toml),
+Antigravity (~/.gemini/antigravity-cli/settings.json, shared by agy-alt) and
+Cursor agent (~/.cursor/projects/<slug>/.workspace-trusted).
+
+Claude Code looks for trust from the current folder up to the git root, never
+above it, and never keeps trust for $HOME itself. So every repo root needs its
+own entry, and a session started in ~ always asks.
+"""
+import glob
+import json
+import os
+import re
+import sys
+import time
+import tomllib
+from datetime import datetime, timezone
+
+H = os.path.expanduser("~")
+CHECK = "--check" in sys.argv[1:]
+
+FOLDERS = [
+    f"{H}/cockpit-core",
+    f"{H}/obsidian/obsidian-work",
+    f"{H}/obsidian/obsidian-personal",
+    f"{H}/linux-files",
+    f"{H}/DATA/IT",
+    f"{H}/Work",
+    *sorted(d for d in glob.glob(f"{H}/Projects/*") if os.path.isdir(d)),
+    *[os.path.abspath(a) for a in sys.argv[1:] if a != "--check"],
+]
+
+
+def folders():
+    out = []
+    for d in FOLDERS:
+        if not os.path.isdir(d):
+            continue
+        for p in (d, os.path.realpath(d)):
+            if p not in out:
+                out.append(p)
+    return out
+
+
+def write(path, text):
+    tmp = f"{path}.agent-trust.tmp"
+    with open(tmp, "w") as f:
+        f.write(text)
+    if os.path.exists(path):
+        os.chmod(tmp, os.stat(path).st_mode & 0o777)
+    os.replace(tmp, path)
+
+
+# The fields Claude Code itself writes into a new project entry.
+CLAUDE_DEFAULTS = {
+    "allowedTools": [], "mcpContextUris": [], "mcpServers": {},
+    "enabledMcpjsonServers": [], "disabledMcpjsonServers": [],
+    "hasClaudeMdExternalIncludesApproved": False,
+    "hasClaudeMdExternalIncludesWarningShown": False,
+}
+
+
+def claude(path, dirs):
+    cfg = json.load(open(path))
+    projects = cfg.setdefault("projects", {})
+    added = [d for d in dirs if not projects.get(d, {}).get("hasTrustDialogAccepted")]
+    if added and not CHECK:
+        # Re-read right before the write: running sessions rewrite this file.
+        cfg = json.load(open(path))
+        for d in added:
+            entry = cfg.setdefault("projects", {}).setdefault(d, {})
+            for key, value in CLAUDE_DEFAULTS.items():
+                entry.setdefault(key, value)
+            entry["hasTrustDialogAccepted"] = True
+        write(path, json.dumps(cfg, indent=2) + "\n")
+    return added
+
+
+def codex(path, dirs):
+    text = open(path).read()
+    projects = tomllib.loads(text).get("projects", {})
+    added = [d for d in dirs if projects.get(d, {}).get("trust_level") != "trusted"]
+    if added and not CHECK:
+        for d in added:
+            head = f'[projects."{d}"]'
+            if head in text:
+                text = re.sub(re.escape(head) + r'\ntrust_level = "[^"]*"',
+                              f'{head}\ntrust_level = "trusted"', text)
+            else:
+                text = text.rstrip("\n") + f'\n\n{head}\ntrust_level = "trusted"\n'
+        write(path, text)
+    return added
+
+
+def grok(path, dirs):
+    text = open(path).read() if os.path.exists(path) else ""
+    known = tomllib.loads(text).get("folders", {})
+    added = [d for d in dirs if not known.get(d, {}).get("trusted")]
+    if added and not CHECK:
+        for d in added:
+            head = f'[folders."{d}"]'
+            if head in text:
+                text = text.replace(f"{head}\ntrusted = false", f"{head}\ntrusted = true")
+            else:
+                text = text.rstrip("\n") + f"\n\n{head}\ntrusted = true\ndecided_at = {int(time.time())}\n"
+        write(path, text.lstrip("\n"))
+    return added
+
+
+def agy(path, dirs):
+    cfg = json.load(open(path))
+    have = cfg.get("trustedWorkspaces", [])
+    added = [d for d in dirs if d not in have]
+    if added and not CHECK:
+        cfg["trustedWorkspaces"] = have + added
+        write(path, json.dumps(cfg, indent=2) + "\n")
+    return added
+
+
+def cursor(root, dirs):
+    added = []
+    for d in dirs:
+        marker = os.path.join(root, "projects", d.strip("/").replace("/", "-"), ".workspace-trusted")
+        if os.path.exists(marker):
+            continue
+        added.append(d)
+        if not CHECK:
+            os.makedirs(os.path.dirname(marker), exist_ok=True)
+            stamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+            write(marker, json.dumps({"trustedAt": stamp, "workspacePath": d, "trustMethod": "cli-flag"}, indent=2))
+    return added
+
+
+def targets():
+    yield "claude", f"{H}/.claude.json", claude
+    for home in [f"{H}/.claude", *sorted(glob.glob(f"{H}/.claude-*"))]:
+        if os.path.isfile(f"{home}/.claude.json"):
+            yield "claude", f"{home}/.claude.json", claude
+    for home in sorted(glob.glob(f"{H}/.codex*")):
+        if os.path.isfile(f"{home}/config.toml"):
+            yield "codex", f"{home}/config.toml", codex
+    for home in sorted(glob.glob(f"{H}/.grok*")):
+        if os.path.isfile(f"{home}/config.toml"):
+            yield "grok", f"{home}/trusted_folders.toml", grok
+    if os.path.isfile(f"{H}/.gemini/antigravity-cli/settings.json"):
+        yield "agy", f"{H}/.gemini/antigravity-cli/settings.json", agy
+    if os.path.isdir(f"{H}/.cursor"):
+        yield "cursor", f"{H}/.cursor", cursor
+
+
+def main():
+    dirs = folders()
+    missing = 0
+    for name, path, fn in targets():
+        added = fn(path, dirs)
+        missing += len(added)
+        state = "ok" if not added else ("missing" if CHECK else "added")
+        print(f"{name:7} {state:8} {len(added):3}  {path.replace(H, '~')}")
+    return 1 if CHECK and missing else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
