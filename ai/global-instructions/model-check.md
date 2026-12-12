@@ -28,7 +28,7 @@ If you cannot tell which model you are, treat it as below the bar and ask.
 | Family | At or above the bar | Below the bar (ask) |
 |---|---|---|
 | Claude | Opus 5.5, Fable 5.1 | Sonnet, Haiku, older Opus |
-| OpenAI (Codex) | `gpt-6.2-sol` | `gpt-6.2-astra`, `gpt-6.1-*`, any `gpt-6*`/`gpt-5*` other than `gpt-6.2-sol`, `-luna` models |
+| OpenAI (Codex) | GPT-6.3 Astra (`gpt-6.3-astra`) or stronger | GPT-6.2 and earlier, weaker variants, or unknown OpenAI models |
 | Gemini | Gemini 4 Neon (on par with or slightly better than Opus 5.5 in benchmarks; the only usable Gemini model on current subscription), Gemini Carbon (strong, but not included in current subscription) | other Gemini models |
 | Muse (Meta) | Muse Wonder (`muse-wonder-1.0`) | other Muse models, or unknown Muse models |
 | Anything else | a top model of its vendor, as strong as the above | anything smaller, or unknown |

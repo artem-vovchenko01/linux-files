@@ -15,7 +15,7 @@ a substitute for the file.
 ## Model check at session start — mandatory → `model-check.md`
 
 Every agent, every interactive session, before any work: find out which
-model you run on. The bar is Claude Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon, and Muse Wonder (`muse-wonder-1.0`). If your model
+model you run on. The bar is Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and Muse Wonder (`muse-wonder-1.0`). If your model
 is weaker, your first reply asks me, in one line, whether to go on with it
 or switch. Do nothing else until I answer: no tool call, no file read, even
 when my first message holds a task. Only my typed reply counts. The output of
