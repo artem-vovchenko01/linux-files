@@ -14,6 +14,12 @@ a substitute for the file.
 
 ## Model check at session start — mandatory → `model-check.md`
 
+Codex may first make one read-only model check. In the rollout matching
+`CODEX_THREAD_ID` under `${CODEX_HOME:-$HOME/.codex}/sessions`, read only
+the latest `turn_context.payload.model`. This exact ID overrides generic
+family wording like "based on GPT-6". If unavailable, report uncertainty.
+This exception applies before the no-tool rule below.
+
 Every agent, every interactive session, before any work: find out which
 model you run on. The bar is Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and Muse Wonder (`muse-wonder-1.0`). If your model
 is weaker, your first reply asks me, in one line, whether to go on with it

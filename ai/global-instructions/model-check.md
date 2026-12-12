@@ -16,8 +16,11 @@ Use what the harness tells you, not your own guess about who you are.
 
 - **Claude Code**: the system prompt names the model and its exact ID.
 - **Muse Code**: the system prompt names the model and its exact ID (for example `muse-wonder-1.0`).
-- **Codex**: the session's model, or `model` in `~/.codex/config.toml`
-  (`~/.codex-alt/config.toml` for `codex-alt`).
+- **Codex**: before the ask, one read-only check is allowed. Find the
+  rollout ending in `-$CODEX_THREAD_ID.jsonl` in the active Codex home's
+  sessions directory. Read the last `turn_context` event's `payload.model`.
+  Use this exact ID over family wording like "based on GPT-6". A config
+  default alone cannot confirm the active turn. If unknown, say so and ask.
 - **Other agents** (Grok CLI, OpenCode, Cursor agent, Muse, Antigravity,
   Grok Bot): the model the CLI reports for this session, or its config.
 
