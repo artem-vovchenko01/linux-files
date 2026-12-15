@@ -3,9 +3,11 @@
 ## EPAM services
 
 Teams, Outlook, calendar, SharePoint, Jira, Confluence, Azure DevOps, Power
-Automate, and GitLab go through the scripts in
+Automate, GitLab, and EPAM Secret one-time links go through the scripts in
 `~/obsidian/obsidian-work/.ai/epam/`. Routing is in its `README.md`. Writes
-need my per-action approval.
+need my per-action approval. To send a colleague a password or token, make
+a link with `secret.sh new` (message on stdin, link on stdout) and put the
+link in a 1:1 message; never open the link.
 
 ## Telegram
 
