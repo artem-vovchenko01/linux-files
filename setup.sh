@@ -939,9 +939,10 @@ link "$LF/dotfiles/pi/settings.json" ~/.pi/agent/settings.json
 for home in ~/.claude ~/.claude-alt; do
 	[ -d "$home" ] && link "$AI_GLOBAL" "$home/CLAUDE.md"
 done
-for home in ~/.codex ~/.codex-alt ~/.opencode; do
+for home in ~/.codex ~/.codex-alt ~/.config/opencode ~/.config/muse ~/.pi/agent; do
 	[ -d "$home" ] && link "$AI_GLOBAL" "$home/AGENTS.md"
 done
+[ -d ~/.copilot ] && link "$AI_GLOBAL" ~/.copilot/copilot-instructions.md
 link "$AI_GLOBAL" ~/.gemini/GEMINI.md
 
 # Link every valid hub skill into an agent's global skills directory.
