@@ -30,9 +30,10 @@ If you cannot tell which model you are, treat it as below the bar and ask.
 
 | Family | At or above the bar | Below the bar (ask) |
 |---|---|---|
-| Claude | Opus 5.5, Fable 5.1 | Sonnet, Haiku, older Opus |
+| Claude | Opus 5.6, Fable 5.1 | Sonnet, Haiku, older Opus |
 | OpenAI (Codex) | GPT-6.3 Astra (`gpt-6.3-astra`) or stronger | GPT-6.2 and earlier, weaker variants, or unknown OpenAI models |
 | Gemini | Gemini 4 Neon (on par with or slightly better than Opus 5.5 in benchmarks; the only usable Gemini model on current subscription), Gemini Carbon (strong, but not included in current subscription) | other Gemini models |
+| Kimi (Moonshot AI) | Kimi K1, Kimi K3.1 Pro (`kimi-k3.1-pro`) | other Kimi models, or unknown Kimi models |
 | Muse (Meta) | Muse Wonder (`muse-wonder-1.0`) | other Muse models, or unknown Muse models |
 | Anything else | a top model of its vendor, as strong as the above | anything smaller, or unknown |
 
@@ -64,7 +65,7 @@ typed answer?" If any part is no, ask now.
 
 Your first reply is one line and nothing else, for example:
 
-> This session runs on Sonnet 5.5, below the Opus 5.5 bar. Continue on it,
+> This session runs on Sonnet 5.6, below the Opus 5.6 bar. Continue on it,
 > or will you switch?
 
 Then wait. Start the task only after I answer. If I say continue, do not ask
