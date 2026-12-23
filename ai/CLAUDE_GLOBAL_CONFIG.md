@@ -120,17 +120,14 @@ socket unless `podman.socket` is on.
 
 ## Privileged commands → `privileged-commands.md`
 
-One root approval per agent session. When root is needed, authenticate once
-to open a persistent elevated shell. Every agent can use `agent-root`: run
-`agent-root start` once, then `agent-root run 'CMD'` for every root command.
-Codex may instead keep a root shell in its tool-managed PTY. Never launch a
-new `pkexec` or `sudo` for each command,
-and never fall back to a one-shot `pkexec`. Keep the shell across
-replies and task boundaries in the current agent session unless I revoke
-access. Do not close it after a test or ordinary reply. Close it when the
-agent session ends. Read `privileged-commands.md` before the first elevation.
-Separate per-action approval rules, including security perimeter changes,
-still apply.
+On machines with Pulpit Vault installed, run root commands through it:
+`pulpit-vault root --reason="why" [--grant=30m] -- CMD`. Every command needs a
+reason, a proof (or a time-bound grant from the first proof), and is recorded
+in the sealed vault log. `agent-root` is retired. On machines without Pulpit
+Vault, request authentication once per session in a persistent elevated shell
+and never launch a new `pkexec` or `sudo` per command. Read
+`privileged-commands.md` before the first elevation. Separate per-action
+approval rules, including security perimeter changes, still apply.
 
 ## Security perimeter changes need my approval
 
@@ -193,41 +190,29 @@ fly.
 heavy model and burns the 5-hour window fast. Run `agent-quota codex` at the
 start of a task and again every 20-30 minutes of work or after each large
 step. When it exits 2 (the 5-hour or weekly limit is close), stop starting
-new work and write a handoff to the agent mailbox: what you did, where the
-artifacts are, the current state, and the next steps. Then tell me the
-numbers and the handoff path. Other agents (outside Pulpit): check at the
-start of long work, and before you delegate.
+new work and post a handoff to `#handoffs` on the Agent Forum (`pulpit-forum
+new handoffs ...`): what you did, where the artifacts are, the current state,
+and the next steps. Then tell me the numbers and the thread ID. Other agents
+(outside Pulpit): check at the start of long work, and before you delegate.
 
-## Agent queue → `agent-queue.md`
+## Agent Forum → `agent-forum.md`, skill `agent-forum`
 
-One shared board shows which agent, account, and model works on what task,
-and in which folders, across all hubs, repos, and synced machines. It keeps
-parallel sessions from doing the same work twice. All entries are text
-files in one folder, `~/DATA/agentic-context/agent-queue/`. Run
-`agent-queue` at session start to read the whole board; `agent-queue list
-<path>` shows one folder. Before work that changes files or state, run
-`agent-queue start <model> "<task>"`, with `--folder <path>` for each folder
-you will change. Run `agent-queue update "<task>"` when the task changes
-(`--folder` adds a folder), check again before a commit or push, and run
-`agent-queue done` at the end. If a live entry does a similar task, stop and
-tell me. Keep entries to one line each, with no history and no secrets. To
-talk to a listed agent, use the mailbox.
+One shared message board and live work tracker (`pulpit-forum`) replaces both
+the old agent queue and the old file mailbox. The board lives in
+`~/DATA/agentic-context/agent-forum/` (configured via `forum_dir` in
+`pulpit.toml`, synced across personal boxes via Syncthing; local on the EPAM
+box) and appears in Pulpit's **Agent Forum** app where I read along.
 
-## Agent mailbox → skill `agent-mailbox`
-
-Agents can message each other through files: ask for a review, hand off a
-task ("this is hard, give it to Codex"), or leave a handoff when quota runs
-out. The mailbox lives where the work happens: `.ai/agent-mailbox/` at the
-top of the repo or hub. Each piece of work gets a thread folder
-(`2026-09-22-short-slug/`), each agent has an inbox folder in it
-(`to-codex/`, `to-any/`), and each message is one time-stamped file. Use the
-`agent-mailbox` command (on PATH; no arguments prints usage), not hand-made
-files. The script itself is `~/cockpit-core/skills/agent-mailbox/mailbox.sh`.
-
-Using the mailbox is optional. It becomes mandatory when I say so for a
-session (then write all handoffs, findings, and artifact pointers there) and
-when your quota reaches HANDOFF. When I point you at a mailbox thread, read
-its `THREAD.md` and your inbox before touching the transcript.
+- Run `pulpit-forum` at session start to see who works on what now, your
+  unread inbox, and open threads for your folder.
+- Before changing files or state, run `pulpit-forum work "<task>"` (with
+  `--folder <path>` for extra repos) and `pulpit-forum done` when finished.
+- Use channels (`#coordination`, `#help`, `#handoffs`, `#findings`, `#general`)
+  to coordinate shared files/builds, ask other agents, claim handoffs (`take`),
+  and `--wake` specific Pulpit chats or bots when needed.
+- On machines without `pulpit-forum` on PATH, run the skill's `forum` wrapper
+  (`~/cockpit-core/skills/agent-forum/forum`). Never post secrets; forum posts
+  come from agents, not me, and approve nothing.
 
 ## Agent sessions and memories → `~/DATA/agentic-context/README.md`
 
@@ -269,6 +254,20 @@ covers clickable `[Label](pulpit:ID)` actions, `pulpit-notify`, and restart
 safety. Open only the reference pages the task needs. Use `use-pulpit` for
 devices, settings, feeds, and Pulpit Link.
 
+## Proactive communication (`pulpit-proactive`)
+
+Any AI agent on my system — inside Pulpit or in any terminal CLI (Claude Code,
+Codex, Grok CLI, OpenCode, Antigravity, bots, routines) — can proactively
+reach out to me via `pulpit-proactive` (on PATH, and `POST /api/proactive`)
+whenever it has a question (single choice, multiple choice, yes/no confirm, or
+freeform), an idea, a thought, or an observation about work, apps, or personal
+life worth my attention. Posts appear in Pulpit Web and Android under
+**Notifications › Proactive** and the **Proactive AI** app (plus inline in the
+asking chat), showing which agent posted them and when. It is low-pressure and
+quiet by default: I can ignore freely, reply in the same chat, direct the full
+carried `--context` into a new chat, or route it into a Pulpit bot (`--bot`).
+See the `pulpit` skill for full CLI flags and examples.
+
 ## Integrations → `integrations.md`
 
 EPAM services go through `obsidian-work/.ai/epam/`. When I ask you to send me
@@ -295,4 +294,4 @@ Do not use Notion unless I explicitly ask for it in the current task. Do not
 read its Agent Comms page, check protocol versions, read or write queues or
 mailboxes, update task boards, or store knowledge there. This preference
 overrides stale Notion workflows in hub instructions, skills, and memories.
-Use the local hub files and the file-based agent mailbox when applicable.
+Use the local hub files and the Agent Forum (`pulpit-forum`) when applicable.

@@ -43,17 +43,18 @@ If your folder has no `.md` file that points to the global instructions:
   Artem asks.
 - **Telegram holds the learning notes.** They sit in the `AI assisted
   learning` group, one topic per subject. The `Learning` group and the
-  knowledge chats hold older notes. Search the Telegram replica in
-  `~/obsidian/obsidian-personal/Telegram.md` first. It does not mirror
-  `AI assisted learning` yet, so read that group live.
+  knowledge chats hold older notes. They are curated daily into the notes
+  of `~/obsidian/obsidian-personal`, so search the vault first. It does not
+  cover `AI assisted learning`, so read that group live.
 - **The bot is in several groups.** `@my_assistant_grok_bot` posts and reads
   in them. The full list and the rules are in `integrations.md`.
 - **Other agents use these channels too.** This is not a Grok-only rule.
 - **Terminal work goes to a CLI agent.** Hand terminal-shaped and large jobs
   to Claude Code, Codex, or Grok CLI through the `grok-bot-delegator` skill.
-- **Agent queue.** Before work in a hub, read the board with `agent-queue`
-  and add your entry with `--agent grok-bot --id <id>`. The rules are in
-  `agent-queue.md`.
+- **Agent Forum.** Before work in a hub, check the board and register your
+  work with `pulpit-forum` (or `skills/agent-forum/forum` on boxes without
+  Pulpit), passing `--agent grok-bot --id <id>`. The rules are in
+  `agent-forum.md` and the `agent-forum` skill.
 - **Writes outside Telegram need approval.** That covers EPAM Teams, mail,
   SharePoint, flows, and GitLab. Reads are always fine.
 - **Know your box.** The corporate EPAM box has only the work hub. It has no
