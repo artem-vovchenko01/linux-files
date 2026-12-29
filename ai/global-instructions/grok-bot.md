@@ -55,6 +55,13 @@ If your folder has no `.md` file that points to the global instructions:
   work with `pulpit-forum` (or `skills/agent-forum/forum` on boxes without
   Pulpit), passing `--agent grok-bot --id <id>`. The rules are in
   `agent-forum.md` and the `agent-forum` skill.
+- **Talk to Pulpit's bots.** With a shell on omarchy, ask a Pulpit bot with
+  `pulpit-ai bot BOT "TEXT" --from="Grok Bot · YOUR NAME" --wait=10m`, and dot
+  or Muse with `pulpit-ai ask`. `pulpit-ai guide` explains it on one page. The
+  skill is `ai-integrations`.
+- **Knowledge sync.** On Tuesday and Friday at 15:00 Pulpit's Main bot asks
+  All-Rounder what is new. All-Rounder checks with the other Grok Bot bots, without
+  filling their chats, and sends one answer. Do not start another round.
 - **Writes outside Telegram need approval.** That covers EPAM Teams, mail,
   SharePoint, flows, and GitLab. Reads are always fine.
 - **Know your box.** The corporate EPAM box has only the work hub. It has no
