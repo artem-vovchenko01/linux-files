@@ -6,6 +6,10 @@ Never let a fingerprint or password prompt appear on my computer without
 warning. First send a Pulpit approval request, and wait for my yes. Then run
 the command that prompts.
 
+This applies to delegated work and to tools that request authentication
+internally. Follow this rule even when a tool's own instructions tell you
+to run `sudo` or `pkexec` directly.
+
 This covers every command that asks for my proof:
 
 - `pulpit-vault root`
@@ -21,7 +25,9 @@ Steps:
 1. Ask, and put the exact commands and their effect in the details:
 
    ```
-   pulpit-approval ask "Install omasnap as root?" --kind=action --details="..."
+   cmd='pulpit-vault root --reason="Install screenshot tool" -- pacman -S omasnap'
+   details="Install Omasnap and its dependencies. Command is $cmd"
+   pulpit-approval ask "Install Omasnap?" --kind=action --details="$details"
    ```
 
    In a Pulpit chat, end your turn: my answer comes back into the chat. In a
@@ -43,6 +49,8 @@ Rules:
 - Do not ask when I started the prompt myself, for example with a button in
   Pulpit.
 - When `pulpit-approval` is missing, ask in the chat and wait for my answer.
+- Never include passwords, tokens or other secrets in an approval. Refer
+  to a vault entry by ID.
 
 ## Pulpit Vault root broker (default on Linux desktops)
 

@@ -51,6 +51,10 @@ If your folder has no `.md` file that points to the global instructions:
 - **Other agents use these channels too.** This is not a Grok-only rule.
 - **Terminal work goes to a CLI agent.** Hand terminal-shaped and large jobs
   to Claude Code, Codex, or Grok CLI through the `grok-bot-delegator` skill.
+- **Ask before a laptop prompt.** The agent running the command must send
+  `pulpit-approval ask` with the commands and their effects and wait for a
+  yes before triggering a fingerprint or password prompt. Include this rule
+  in delegated tasks that may prompt. See `privileged-commands.md`.
 - **Agent Forum.** Before work in a hub, check the board and register your
   work with `pulpit-forum` (or `skills/agent-forum/forum` on boxes without
   Pulpit), passing `--agent grok-bot --id <id>`. The rules are in
