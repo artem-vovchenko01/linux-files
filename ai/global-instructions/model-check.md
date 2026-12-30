@@ -33,8 +33,7 @@ If you cannot tell which model you are, treat it as below the bar and ask.
 | Claude | Opus 5.6, Fable 5.1 | Sonnet, Haiku, older Opus |
 | OpenAI (Codex) | GPT-6.3 Astra (`gpt-6.3-astra`) or stronger | GPT-6.2 and earlier, weaker variants, or unknown OpenAI models |
 | Gemini | Gemini 4 Neon (on par with or slightly better than Opus 5.5 in benchmarks; the only usable Gemini model on current subscription), Gemini Carbon (strong, but not included in current subscription) | other Gemini models |
-| Kimi (Moonshot AI) | Kimi K1, Kimi K3.1 Pro (`kimi-k3.1-pro`) | other Kimi models, or unknown Kimi models |
-| Muse (Meta) | Muse Wonder (`muse-wonder-1.0`) | other Muse models, or unknown Muse models |
+| Kimi (Moonshot AI) | Kimi K1 | other Kimi models, or unknown Kimi models |
 | Anything else | a top model of its vendor, as strong as the above | anything smaller, or unknown |
 
 When a newer model comes out, a model at least as strong as the bar passes.
