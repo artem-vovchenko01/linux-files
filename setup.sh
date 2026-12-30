@@ -775,6 +775,10 @@ link "$LF/systemd-units/captive-portal-watch.service" "$USER_UNITS/captive-porta
 link "$LF/systemd-units/grok-usage.service" "$USER_UNITS/grok-usage.service"
 link "$LF/systemd-units/grok-usage.timer" "$USER_UNITS/grok-usage.timer"
 
+# Daily Gemini API prepaid balance check via epam-vm browser CDP.
+link "$LF/systemd-units/gemini-balance.service" "$USER_UNITS/gemini-balance.service"
+link "$LF/systemd-units/gemini-balance.timer" "$USER_UNITS/gemini-balance.timer"
+
 # Pings Artem on Telegram every two weeks to run the ai-setup-audit skill.
 link "$LF/systemd-units/ai-setup-audit-remind.service" "$USER_UNITS/ai-setup-audit-remind.service"
 link "$LF/systemd-units/ai-setup-audit-remind.timer" "$USER_UNITS/ai-setup-audit-remind.timer"
@@ -796,6 +800,7 @@ fi
 systemctl --user daemon-reload || true
 systemctl --user enable captive-portal-watch.service || true
 systemctl --user enable --now grok-usage.timer || true
+systemctl --user enable --now gemini-balance.timer || true
 systemctl --user enable --now ai-setup-audit-remind.timer || true
 systemctl --user enable --now tailscale-keep-up.timer || true
 if [ -L "$USER_UNITS/$KAU.service" ]; then

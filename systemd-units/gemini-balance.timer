@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily check of Gemini API (Google AI Studio) prepaid balance
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

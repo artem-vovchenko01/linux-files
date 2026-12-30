@@ -1,0 +1,7 @@
+[Unit]
+Description=Check Gemini API (Google AI Studio) prepaid balance via epam-vm browser
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/cockpit-core/apps/pulpit/gemini-usage.py --check-balance
