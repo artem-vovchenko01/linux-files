@@ -4,4 +4,4 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=%h/cockpit-core/apps/pulpit/gemini-usage.py --check-balance
+ExecStart=%h/cockpit-core/apps/pulpit/gemini-usage.py --check-balance --wait-net 300
