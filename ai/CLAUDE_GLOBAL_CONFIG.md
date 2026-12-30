@@ -120,6 +120,12 @@ socket unless `podman.socket` is on.
 
 ## Privileged commands → `privileged-commands.md`
 
+Before any command that shows a fingerprint or password prompt on my computer
+(root commands, vault logins in *ask* mode, `epam-vpn connect`), send
+`pulpit-approval ask` with the exact commands, and wait for my yes. A task
+from me does not replace this approval. A live grant for approved commands
+needs no new request.
+
 On machines with Pulpit Vault installed, run root commands through it:
 `pulpit-vault root --reason="why" [--grant=30m] -- CMD`. Every command needs a
 reason, a proof (or a time-bound grant from the first proof), and is recorded

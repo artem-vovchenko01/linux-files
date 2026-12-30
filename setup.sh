@@ -92,6 +92,9 @@ if $IS_OMARCHY; then
 	link "$LF/dotfiles/omarchy/hypr/input.lua" ~/.config/hypr/input.lua
 	link "$LF/dotfiles/omarchy/hypr/bindings.lua" ~/.config/hypr/bindings.lua
 	link "$LF/dotfiles/omarchy/hypr/looknfeel.lua" ~/.config/hypr/looknfeel.lua
+	# Screenshot tool on Print. The package comes from the Omarchy repo.
+	link "$LF/dotfiles/omarchy/omasnap/omasnap.conf" ~/.config/omasnap/omasnap.conf
+	pacman -Q omasnap &>/dev/null || omarchy pkg add omasnap
 	# Desk monitor scale; laptop panel off while an external monitor is plugged in.
 	link "$LF/dotfiles/omarchy/hypr/monitors.lua" ~/.config/hypr/monitors.lua
 	# Keep Quickshell off QT_QPA_PLATFORMTHEME=gtk3 (avoids GTK3 Wayland lock crash).

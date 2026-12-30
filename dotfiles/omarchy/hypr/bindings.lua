@@ -82,6 +82,12 @@ o.bind("SUPER + SHIFT + D", "Pulpit AI voice popup with screen snap", os.getenv(
 o.bind("SUPER + SHIFT + K", "Pulpit global Ctrl+K palette", os.getenv("HOME") .. "/Projects/pulpit/pulpit-palette")
 o.bind("SHIFT + PRINT", "Screenshot with AI bar", os.getenv("HOME") .. "/Projects/pulpit/pulpit-shot")
 
+-- Print opens Omasnap (region, window or screen, then annotate) instead of
+-- Omarchy's slurp picker. The layer rule keeps its overlay from animating in.
+hl.unbind("PRINT")
+o.bind("PRINT", "Screenshot", "omasnap")
+hl.layer_rule({ match = { namespace = "^omasnap$" }, no_anim = true, animation = "none" })
+
 -- Queued system-wide dictation (replaces voxtype's single-flight F9 / Super+Ctrl+X).
 hl.unbind("F9")
 hl.unbind("SUPER + CTRL + X")

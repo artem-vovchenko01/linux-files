@@ -1,5 +1,49 @@
 # Privileged commands
 
+## Ask in Pulpit before a fingerprint or password prompt
+
+Never let a fingerprint or password prompt appear on my computer without
+warning. First send a Pulpit approval request, and wait for my yes. Then run
+the command that prompts.
+
+This covers every command that asks for my proof:
+
+- `pulpit-vault root`
+- `pulpit-vault use` or `show` with a login in *ask* mode
+- `pulpit-vault delete`, `log-delete`, `install`, `update`, `remove`, and a
+  `set` that loosens a login
+- tools that call the vault for you, such as `epam-vpn connect` and
+  `epam-vpn disconnect`
+- `sudo` and `pkexec` on machines without Pulpit Vault
+
+Steps:
+
+1. Ask, and put the exact commands and their effect in the details:
+
+   ```
+   pulpit-approval ask "Install omasnap as root?" --kind=action --details="..."
+   ```
+
+   In a Pulpit chat, end your turn: my answer comes back into the chat. In a
+   terminal, add `--wait=9m`. Exit code 0 is a yes, 1 is a no or expired, and
+   2 is still pending.
+2. After a yes, run the command at once, while I am at the computer. For
+   several root commands, pass `--grant=30m` on the first one.
+3. After a no or no answer, do not run it. Say what stays undone, and go on
+   with work that needs no root.
+
+Rules:
+
+- One request may cover all root commands of a task. List them all. A new
+  command that is not on the list needs a new request.
+- A task from me is not this approval. "Install X" still needs the request,
+  because I may be away from the laptop when the prompt appears.
+- Do not ask again when no prompt will appear: a live grant covers the
+  command, and I approved it.
+- Do not ask when I started the prompt myself, for example with a button in
+  Pulpit.
+- When `pulpit-approval` is missing, ask in the chat and wait for my answer.
+
 ## Pulpit Vault root broker (default on Linux desktops)
 
 When `pulpit-vault` is installed on this machine, route every root command
