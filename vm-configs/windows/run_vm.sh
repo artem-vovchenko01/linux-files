@@ -3,13 +3,13 @@ set -euo pipefail
 
 VMS="$HOME/vms/windows"
 DISK="$VMS/windows.qcow2"
-ISO="$VMS/Win11_25H2_EnglishInternational_x64_v2.iso"
+ISO="$VMS/Win11_en-us_x64.iso"
 NVRAM="$VMS/windows_OVMF_VARS.fd"
 TPMDIR="$VMS/tpm"
 TPMSOCK="$TPMDIR/swtpm.sock"
 TPMPID="$TPMDIR/swtpm.pid"
 
-RAM=${VM_RAM:-12G}
+RAM=${VM_RAM:-6G}
 CPUS=$(( $(nproc) / 2 ))
 DISK_SIZE=100G
 
