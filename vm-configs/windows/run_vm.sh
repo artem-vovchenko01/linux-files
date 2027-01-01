@@ -4,6 +4,7 @@ set -euo pipefail
 VMS="$HOME/vms/windows"
 DISK="$VMS/windows.qcow2"
 ISO="$VMS/Win11_en-us_x64.iso"
+VIRTIOISO="$VMS/virtio-win.iso"
 NVRAM="$VMS/windows_OVMF_VARS.fd"
 TPMDIR="$VMS/tpm"
 TPMSOCK="$TPMDIR/swtpm.sock"
@@ -69,16 +70,18 @@ qemu_args=(
   -drive if=pflash,format=raw,unit=0,readonly=on,file="$OVMF_CODE"
   -drive if=pflash,format=raw,unit=1,file="$NVRAM"
   -device ahci,id=sata
-  -drive file="$DISK",if=none,id=disk0,format=qcow2,cache=writeback
-  -device ide-hd,drive=disk0,bus=sata.0
+  -drive file="$DISK",if=none,id=disk0,format=qcow2,cache=writeback,discard=unmap
+  -device virtio-blk-pci,drive=disk0
   -boot order=dc,menu=on
   -display "${VM_DISPLAY:-gtk}"
   -vnc 127.0.0.1:2,share=force-shared
   -qmp unix:"$VMS/qmp.sock",server=on,wait=off
-  -vga std
+  -device virtio-vga
+  -device virtio-balloon
+  -device virtio-rng-pci
   -device qemu-xhci,id=xhci
   -device usb-tablet
-  -device e1000e,netdev=n0
+  -device virtio-net-pci,netdev=n0
   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:3389-:3389
   -audiodev pa,id=snd0
   -device ich9-intel-hda
@@ -92,6 +95,13 @@ if [ -f "$ISO" ]; then
   qemu_args+=(
     -drive file="$ISO",if=none,id=cdrom0,media=cdrom,readonly=on
     -device ide-cd,drive=cdrom0,bus=sata.1
+  )
+fi
+
+if [ -f "$VIRTIOISO" ]; then
+  qemu_args+=(
+    -drive file="$VIRTIOISO",if=none,id=cdrom1,media=cdrom,readonly=on
+    -device ide-cd,drive=cdrom1,bus=sata.2
   )
 fi
 
